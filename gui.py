@@ -6,6 +6,8 @@ from tkinter import ttk
 from lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
 from lesson_diagrams import draw_lesson, diagram_controls, diagram_legend
 from quiz_view import QuizView
+from experiment_view import ExperimentView
+from history_view import HistoryView
 from ui_widgets import (PillButton, SegmentedNav, RoundedCard, RoundedProgress,
                         RoundedSlider, RoundedScrollbar, BACKGROUND, SURFACE,
                         HEADER, TEXT, MUTED, ACCENT, ACCENT_HOVER, DARK,
@@ -69,6 +71,8 @@ class Window:
                 page.grid()
             else:
                 page.grid_remove()
+        if index == 3 and hasattr(self, "history_view"):
+            self.history_view.refresh()
 
     def configure_styles(self):
         """Set the shared colors, fonts and widget styles."""
@@ -337,33 +341,16 @@ class Window:
         self.diagram_tip.config(text=tip)
 
     def build_experiment_tab(self):
-        """Show the current status of the numerical calculator."""
-        ttk.Label(self.experiment_tab, text="Experiment", style="Title.TLabel").pack(anchor="w", pady=(4, 12))
-        card = self.make_card(self.experiment_tab, padding=28)
-        card.pack(fill="x", pady=8)
-        ttk.Label(card, text="Numerical integration calculator",
-                  style="CardTitle.TLabel").pack(anchor="w")
-        ttk.Label(card, text="The calculator is not implemented yet. This section will compare numerical methods.",
-                  style="CardMuted.TLabel", wraplength=650).pack(anchor="w", pady=(10, 20))
-        ttk.Separator(card).pack(fill="x", pady=(0, 14))
-        for label in ("Function and interval", "Integration method and subdivisions", "Approximation and error"):
-            ttk.Label(card, text=label, style="Card.TLabel").pack(anchor="w", pady=6)
+        """Build the numerical calculator."""
+        self.experiment_view = ExperimentView(self.experiment_tab)
 
     def build_quiz_tab(self):
         """Build the full conceptual quiz screen."""
         self.quiz_view = QuizView(self.quiz_tab)
 
     def build_history_tab(self):
-        """Show the current status of saved quiz and experiment results."""
-        ttk.Label(self.history_tab, text="History", style="Title.TLabel").pack(anchor="w", pady=(4, 12))
-        card = self.make_card(self.history_tab, padding=28)
-        card.pack(fill="x", pady=8)
-        ttk.Label(card, text="Saved results", style="CardTitle.TLabel").pack(anchor="w")
-        ttk.Label(card, text="No saved results yet. SQLite storage is not connected.",
-                  style="CardMuted.TLabel", wraplength=650).pack(anchor="w", pady=(10, 20))
-        ttk.Separator(card).pack(fill="x", pady=(0, 14))
-        ttk.Label(card, text="Demo quiz attempts are not saved.",
-                  style="Card.TLabel").pack(anchor="w")
+        """Build the saved-results screen."""
+        self.history_view = HistoryView(self.history_tab)
 
     def run(self):
         """Start the Tkinter event loop."""
