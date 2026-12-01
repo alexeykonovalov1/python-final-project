@@ -11,10 +11,19 @@ from tkinter import ttk
 from tkinter import font as tkfont
 
 
-ACCENT = "#087eae"
-TRACK = "#d1dce3"
-DARK = "#143e59"
-TEXT = "#132638"
+# Shared cool-blue palette for the entire interface.
+BACKGROUND = "#e8eff5"
+SURFACE = "#fbfdff"
+HEADER = "#d3e0ec"
+TEXT = "#172b40"
+MUTED = "#526a80"
+ACCENT = "#2465a3"
+ACCENT_HOVER = "#1b5286"
+DARK = "#24496b"
+TRACK = "#dbe6ef"
+CONTROL = "#e1eaf2"
+CONTROL_HOVER = "#cedfeb"
+BORDER = "#b8cadb"
 
 
 def _png_chunk(kind, data):
@@ -105,7 +114,7 @@ class PillButton(tk.Canvas):
     """A rounded button with mouse and keyboard support."""
 
     def __init__(self, parent, text, command, bg, width=None, height=42,
-                 selected=True, radius=None, fill=ACCENT, inactive="#dce3e8",
+                 selected=True, radius=None, fill=ACCENT, inactive=CONTROL,
                  outline="", font_size=11):
         """Set up a button and its visual states."""
         self.label = text
@@ -141,9 +150,9 @@ class PillButton(tk.Canvas):
             return
         color = self.fill if self.selected else self.inactive
         if not self.enabled:
-            color = "#dce3e8"
+            color = CONTROL
         elif self.hover:
-            color = "#126a90" if self.selected else "#cbd7df"
+            color = ACCENT_HOVER if self.selected else CONTROL_HOVER
         border = DARK if self.focused and self.enabled else self.outline
         rounded(self, 1, 1, w-1, h-1, self.radius,
                 fill=color, outline=border, width=1)
@@ -218,7 +227,7 @@ class SegmentedNav(tk.Canvas):
         w = sum(self.widths)
         if h < 3:
             return
-        rounded(self, 0, 0, w, h, h/2, fill="#dce2e6",
+        rounded(self, 0, 0, w, h, h/2, fill=CONTROL,
                 outline=DARK if self.focus_get() == self else "")
         x = 0
         for i, (name, width) in enumerate(zip(self.names, self.widths)):
@@ -257,7 +266,8 @@ class RoundedCard(tk.Frame):
         self.surface.place(x=0, y=0, relwidth=1, relheight=1)
         self.surface.bind("<Configure>", self.redraw)
         self.content = ttk.Frame(self, style="Card.TFrame")
-        self.content.pack(fill="both", expand=True, padx=padding, pady=padding)
+        pad_x, pad_y = (padding, padding) if isinstance(padding, int) else padding
+        self.content.pack(fill="both", expand=True, padx=pad_x, pady=pad_y)
         self.surface.tk.call("lower", self.surface._w)
 
     def redraw(self, event=None):
@@ -337,8 +347,8 @@ class RoundedSlider(tk.Canvas):
         if x > start:
             rounded(self, start, y-4, x, y+4, 4, fill=ACCENT, outline="")
         rounded(self, x-8, y-8, x+8, y+8, 8,
-                fill="white" if self.enabled else "#e7edf0",
-                outline=DARK if self.focus_get() == self else "#a7b9c6", width=1)
+                fill="white" if self.enabled else CONTROL,
+                outline=DARK if self.focus_get() == self else BORDER, width=1)
         self.create_text(max(14, min(w-14, x)), 10, text=str(self.variable.get()),
                          font=("Segoe UI", 10), fill=TEXT)
 
@@ -364,4 +374,111 @@ class RoundedSlider(tk.Canvas):
     def adjust(self, direction):
         """Change the sample count with the arrow keys."""
         self.set_value(self.variable.get()+direction*self.step)
+        return "break"
+
+
+class RoundedScrollbar(tk.Canvas):
+    """A slim vertical scrollbar with a rounded, draggable thumb."""
+
+    def __init__(self, parent, bg):
+        """Create the scrollbar and bind pointer and keyboard controls."""
+        super().__init__(parent, bg=bg, width=14, bd=0, highlightthickness=0,
+                         takefocus=True)
+        self.first, self.last = 0.0, 1.0
+        self.command = None
+        self.drag_offset = None
+        self.hover = False
+        self.bind("<Configure>", self.redraw)
+        self.bind("<Enter>", lambda e: self.set_hover(True))
+        self.bind("<Leave>", lambda e: self.set_hover(False))
+        self.bind("<Button-1>", self.press)
+        self.bind("<B1-Motion>", self.drag)
+        self.bind("<ButtonRelease-1>", self.release)
+        self.bind("<MouseWheel>", self.wheel)
+        self.bind("<Button-4>", lambda e: self.scroll(-1, "units"))
+        self.bind("<Button-5>", lambda e: self.scroll(1, "units"))
+        self.bind("<Up>", lambda e: self.scroll(-1, "units"))
+        self.bind("<Down>", lambda e: self.scroll(1, "units"))
+        self.bind("<Prior>", lambda e: self.scroll(-1, "pages"))
+        self.bind("<Next>", lambda e: self.scroll(1, "pages"))
+        self.bind("<Home>", lambda e: self.move_to(0))
+        self.bind("<End>", lambda e: self.move_to(1))
+        self.bind("<FocusIn>", self.redraw)
+        self.bind("<FocusOut>", self.redraw)
+
+    def set(self, first, last):
+        """Receive the visible text fractions from Text.yscrollcommand."""
+        self.first = max(0.0, min(1.0, float(first)))
+        self.last = max(self.first, min(1.0, float(last)))
+        self.redraw()
+
+    def geometry_values(self):
+        """Map text fractions to a track and a minimum-size thumb."""
+        track = max(0, self.winfo_height() - 4)
+        fraction = self.last - self.first
+        thumb = min(track, max(24, fraction * track))
+        travel = track - thumb
+        top = 2 + travel * self.first / (1 - fraction) if fraction < 1 else 2
+        return top, thumb, travel
+
+    def redraw(self, event=None):
+        """Draw the quiet track and the thumb; omit them when all text fits."""
+        clear_rounded(self)
+        if self.last - self.first >= 0.999999 or self.winfo_height() < 6:
+            return
+        h = self.winfo_height()
+        top, thumb, _ = self.geometry_values()
+        rounded(self, 3, 2, 11, h-2, 4, fill=TRACK)
+        color = ACCENT if self.hover or self.drag_offset is not None else "#8eaac1"
+        rounded(self, 3, top, 11, top+thumb, 4, fill=color,
+                outline=DARK if self.focus_get() == self else "")
+
+    def set_hover(self, hover):
+        """Highlight the thumb while the pointer is over the scrollbar."""
+        self.hover = hover
+        self.redraw()
+
+    def scroll(self, amount, units):
+        """Forward wheel, keyboard and page clicks to the text widget."""
+        if self.command is not None:
+            self.command("scroll", amount, units)
+        return "break"
+
+    def move_to(self, fraction):
+        """Move the text view to the requested scroll fraction."""
+        if self.command is not None:
+            self.command("moveto", max(0.0, min(1.0, fraction)))
+        return "break"
+
+    def press(self, event):
+        """Start dragging the thumb or page toward the click."""
+        if self.last - self.first >= 0.999999:
+            return
+        self.focus_set()
+        top, thumb, _ = self.geometry_values()
+        if top <= event.y <= top + thumb:
+            self.drag_offset = event.y - top
+            self.redraw()
+        else:
+            self.scroll(-1 if event.y < top else 1, "pages")
+
+    def drag(self, event):
+        """Convert thumb movement into the corresponding text position."""
+        if self.drag_offset is None:
+            return
+        _, _, travel = self.geometry_values()
+        if travel > 0:
+            ratio = (event.y - 2 - self.drag_offset) / travel
+            self.move_to(ratio * (1 - (self.last - self.first)))
+
+    def release(self, event):
+        """Finish a scrollbar drag."""
+        self.drag_offset = None
+        self.redraw()
+
+    def wheel(self, event):
+        """Scroll text using the mouse wheel over the scrollbar."""
+        if event.delta:
+            steps = max(1, abs(event.delta) // 120)
+            return self.scroll(-steps * 3 if event.delta > 0 else steps * 3, "units")
         return "break"
