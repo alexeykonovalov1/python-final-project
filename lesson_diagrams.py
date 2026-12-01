@@ -1,6 +1,7 @@
 # CIS-117 Final Project — Numerical Integration Lab
 # Interactive geometry for fixed teaching examples, not numerical solvers.
 
+import math
 import random
 
 
@@ -13,8 +14,10 @@ def diagram_controls(topic):
     """Return minimum, maximum, step, initial count and slider label."""
     if topic == "curve":
         return 1, 1, 1, 1, "Fixed introductory curve"
-    if topic == "simpson":
+    if topic in ("simpson", "simpson_smooth"):
         return 2, 40, 2, 2, "Subintervals (even n)"
+    if topic == "oscillation":
+        return 1, 40, 1, 4, "Subintervals"
     if topic == "monte":
         return 4, 100, 1, 4, "Sample points"
     return 1, 40, 1, 2, "Subintervals"
@@ -37,7 +40,15 @@ def draw_lesson(canvas, topic, n=None):
 
     def curve(x):
         """Return the displayed example function value."""
-        return abs(x - 0.5) if corner else x * x
+        if corner:
+            return abs(x - 0.5)
+        if topic == "turning":
+            return 4 * x * (1 - x)
+        if topic == "curvature":
+            return 0.5 + 0.4 * math.sin(2 * math.pi * x)
+        if topic == "oscillation":
+            return math.sin(4 * math.pi * x) ** 2
+        return x * x
 
     def line(points, **style):
         """Draw a line through example coordinates."""
@@ -45,19 +56,20 @@ def draw_lesson(canvas, topic, n=None):
         canvas.create_line(*coords, **style)
 
     # Draw geometry only; no numerical integration totals are calculated.
-    if topic in ("left", "right", "midpoint"):
-        offset = {"left": 0, "right": 1, "midpoint": 0.5}[topic]
+    if topic in ("left", "right", "midpoint", "turning", "curvature"):
+        offset = {"left": 0, "right": 1, "midpoint": 0.5,
+                  "turning": 0, "curvature": 0.5}[topic]
         for i in range(n):
             x0, y0 = point(i / n, curve((i + offset) / n))
             x1, y1 = point((i + 1) / n, 0)
             canvas.create_rectangle(x0, y0, x1, y1, fill="#fce2ba", outline="#ad6414")
-    elif topic == "trapezoid":
+    elif topic in ("trapezoid", "oscillation"):
         for i in range(n):
             a, b = i / n, (i + 1) / n
             coords = [coord for x, y in [(a, 0), (a, curve(a)), (b, curve(b)), (b, 0)]
                       for coord in point(x, y)]
             canvas.create_polygon(*coords, fill="#fce2ba", outline="#ad6414", width=1)
-    elif corner:
+    elif corner or topic == "simpson_smooth":
         for i in range(2, n, 2):
             x = i / n
             line([(x, 0), (x, y_max)], fill="#cbd5e1", dash=(2, 3))
@@ -75,7 +87,7 @@ def draw_lesson(canvas, topic, n=None):
         px, py = point(0, y)
         canvas.create_text(px - 7, py, text=str(y), anchor="e", fill="#334155")
 
-    xs = [i / 100 for i in range(101)]
+    xs = [i / 400 for i in range(401)]
     line([(x, curve(x)) for x in xs], fill="#2563eb", width=3)
 
     if corner:
@@ -99,6 +111,24 @@ def draw_lesson(canvas, topic, n=None):
             caption = f"n = {n}: corner is a panel boundary; both methods match the V."
         else:
             caption = f"n = {n}: dashed Simpson curve misses the V; trapezoidal is exact."
+    elif topic == "simpson_smooth":
+        # The fixed quadratic is its own interpolant on every panel.
+        line([(x, curve(x)) for x in xs], fill="#ad6414", width=2, dash=(5, 3))
+        for i in range(n + 1):
+            px, py = point(i / n, curve(i / n))
+            canvas.create_oval(px - 2, py - 2, px + 2, py + 2,
+                               fill="#ad6414", outline="")
+        caption = f"x²: the Simpson panels match the curve exactly, n = {n}"
+    elif topic == "turning":
+        caption = f"Blue: 4x(1-x) | Orange: left rectangles, n = {n}"
+    elif topic == "curvature":
+        caption = f"Blue: 0.5 + 0.4 sin(2πx) | Orange: midpoint rectangles, n = {n}"
+    elif topic == "oscillation":
+        for i in range(n + 1):
+            px, py = point(i / n, curve(i / n))
+            canvas.create_oval(px - 2, py - 2, px + 2, py + 2,
+                               fill="#ad6414", outline="")
+        caption = f"Blue: sin²(4πx) | Orange: trapezoidal grid, n = {n}"
     elif topic == "monte":
         for x in MONTE_POINTS[:n]:
             line([(x, 0), (x, curve(x))], fill="#ad6414", dash=(3, 3))
