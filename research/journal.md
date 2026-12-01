@@ -10,6 +10,14 @@ A dated record of mathematical derivations, experiments, observations, and open 
 - Potential extension: investigate how properties of the integrand affect numerical performance, rather than only comparing established algorithms.
 - Status: no algorithms, derivations, experiments, or original results completed yet. Alternative coursework topic and future Honors arrangement require instructor approval.
 
+## 2026-12-01 — Educational application scope
+
+- Planned four modes: Learn, Experiment, Quiz and History.
+- Central learning sequence: predict a mathematical result, run an experiment, then explain the outcome.
+- Gemini-generated questions are planned, with mathematical answers independently verified before grading.
+- The educational application is coursework infrastructure; future Honors work will investigate mathematical properties, error and convergence.
+- No numerical integration methods or original research findings were completed in this design update.
+
 ## Entry template
 
 ### YYYY-MM-DD — Topic
