@@ -27,7 +27,10 @@ Alternative topic: pending instructor approval.
 - [ ] Save and retrieve experiment history using SQLite.
 - [x] Create Learn, Experiment, Quiz and History tabs.
 - [x] Add introductory lesson content and an offline quiz demo.
-- [ ] Extend lessons with verified formulas, derivations and visual examples.
+- [x] Add eight conceptual lessons, diagrams, worked examples and lesson navigation.
+- [ ] Test the Learn tab locally and refine the explanations.
+- [ ] Derive general formulas independently when implementing the methods.
+- [ ] Design conceptual quiz questions tied to lessons: under/overestimation, curvature, method selection, and sampling limitations.
 - [ ] Implement the predict → experiment → explain workflow.
 - [ ] Integrate Gemini for practice problems, explanations and at least five quiz questions per session.
 - [ ] Validate generated question structure and independently verify answer keys.
