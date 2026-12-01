@@ -56,6 +56,7 @@ LESSONS = {
             ("Why is it often accurate?", "For sufficiently smooth functions it can capture curvature well. It integrates polynomials of degree up to three exactly in exact arithmetic. For x² on [0, 1] with n = 2 it gives exactly 1/3."),
             ("Important limitation: a sharp corner", "Consider f(x) = |x - 0.5| on [0, 1]. It is V-shaped. The function is linear on either side of x = 0.5, but it is not differentiable there."),
             ("A concrete counterexample", "With n = 2, both methods sample x = 0, 0.5 and 1. Trapezoidal is exact: 1/4. Simpson's fitted quadratic is 2(x - 0.5)², whose integral is 1/6. Simpson's absolute error is 1/12; trapezoidal error is zero."),
+            ("Try the slider", "Compare n = 2, 4 and 6. With n = 4, the corner is a Simpson panel boundary and both methods are exact. With n = 6, a Simpson panel straddles the corner again. More subdivisions do not guarantee a smaller error at every step."),
             ("Takeaway", "A higher-order method is not always better. When a known corner is a panel boundary, splitting at it can help. Sharp turns do not automatically make Simpson's worse; the location and sampling matter. Simpson's has no general under/over rule based only on increasing/decreasing or concavity."),
         ],
     },
@@ -66,7 +67,7 @@ LESSONS = {
             ("Why is it different?", "Unlike the other methods, sample positions are random. Different random samples can give different estimates of the same integral."),
             ("Example", "For x² on [0, 1], suppose four samples are 0.10, 0.35, 0.70 and 0.90. Their mean function value is 0.358125. The exact integral is 1/3. This particular estimate is too high, but another run could be too low."),
             ("Strengths and limits", "Monte Carlo is unbiased for integrable functions under uniform sampling, and with finite variance its root-mean-square error decreases like 1/sqrt(n). It is often inefficient for smooth one-dimensional functions but useful in higher-dimensional problems."),
-            ("Takeaway", "Increasing the sample count reduces typical statistical error, not necessarily the error of every individual run. Use repeated trials to assess reliability."),
+            ("Takeaway", "Increasing the sample count reduces typical statistical error, not necessarily the error of every individual run. Use repeated trials to assess reliability. The diagram reveals a fixed illustrative sequence, so increasing n does not replace the previous sample points."),
         ],
     },
     "8. Choosing a method": {
