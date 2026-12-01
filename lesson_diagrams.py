@@ -1,11 +1,31 @@
 # CIS-117 Final Project — Numerical Integration Lab
-# Fixed teaching diagrams. These do not implement numerical integration.
+# Interactive geometry for fixed teaching examples, not numerical solvers.
 
-import tkinter as tk
+import random
 
 
-def draw_lesson(canvas, topic):
-    """Draw a fixed conceptual diagram on the learning canvas."""
+_rng = random.Random(117)
+# Preserve the four example points from the lesson, then reveal a fixed sequence.
+MONTE_POINTS = (0.10, 0.35, 0.70, 0.90) + tuple(_rng.random() for _ in range(96))
+
+
+def diagram_controls(topic):
+    """Return minimum, maximum, step, initial count and slider label."""
+    if topic == "curve":
+        return 1, 1, 1, 1, "Fixed introductory curve"
+    if topic == "simpson":
+        return 2, 40, 2, 2, "Subintervals (even n)"
+    if topic == "monte":
+        return 4, 100, 1, 4, "Sample points"
+    return 1, 40, 1, 2, "Subintervals"
+
+
+def draw_lesson(canvas, topic, n=None):
+    """Redraw a fixed teaching example at the chosen resolution."""
+    minimum, maximum, step, initial, _ = diagram_controls(topic)
+    n = initial if n is None else n
+    if not isinstance(n, int) or not minimum <= n <= maximum or (n - minimum) % step:
+        raise ValueError("Invalid diagram count.")
     canvas.delete("all")
     corner = topic == "simpson"
     left, top, width, height = 48, 14, 320, 125
@@ -24,18 +44,27 @@ def draw_lesson(canvas, topic):
         coords = [coord for x, y in points for coord in point(x, y)]
         canvas.create_line(*coords, **style)
 
-    # These are fixed visual examples with two subdivisions, not solvers.
+    # Draw geometry only; no numerical integration totals are calculated.
     if topic in ("left", "right", "midpoint"):
-        heights = {"left": (0, 0.25), "right": (0.25, 1),
-                   "midpoint": (0.0625, 0.5625)}[topic]
-        for i, value in enumerate(heights):
-            x0, y0 = point(i / 2, value)
-            x1, y1 = point((i + 1) / 2, 0)
+        offset = {"left": 0, "right": 1, "midpoint": 0.5}[topic]
+        for i in range(n):
+            x0, y0 = point(i / n, curve((i + offset) / n))
+            x1, y1 = point((i + 1) / n, 0)
             canvas.create_rectangle(x0, y0, x1, y1, fill="#fce2ba", outline="#ad6414")
     elif topic == "trapezoid":
-        coords = [coord for x, y in [(0, 0), (0.5, 0.25), (1, 1), (1, 0)]
-                  for coord in point(x, y)]
-        canvas.create_polygon(*coords, fill="#fce2ba", outline="#ad6414", width=2)
+        for i in range(n):
+            a, b = i / n, (i + 1) / n
+            coords = [coord for x, y in [(a, 0), (a, curve(a)), (b, curve(b)), (b, 0)]
+                      for coord in point(x, y)]
+            canvas.create_polygon(*coords, fill="#fce2ba", outline="#ad6414", width=1)
+    elif corner:
+        for i in range(2, n, 2):
+            x = i / n
+            line([(x, 0), (x, y_max)], fill="#cbd5e1", dash=(2, 3))
+    elif topic == "curve":
+        coords = [coord for x, y in [(0, 0)] + [(i / 100, (i / 100)**2)
+                  for i in range(101)] + [(1, 0)] for coord in point(x, y)]
+        canvas.create_polygon(*coords, fill="#dbeafe", outline="")
 
     line([(0, 0), (1, 0)], fill="#64748b")
     line([(0, 0), (0, y_max)], fill="#64748b")
@@ -50,19 +79,36 @@ def draw_lesson(canvas, topic):
     line([(x, curve(x)) for x in xs], fill="#2563eb", width=3)
 
     if corner:
-        line([(x, 2 * (x - 0.5) ** 2) for x in xs],
-             fill="#ad6414", width=2, dash=(5, 3))
-        caption = "Blue: exact V-shape (also trapezoid) | Dashed: Simpson parabola"
+        # Special-case geometry for the fixed V-shaped function, not a solver.
+        # Only a panel straddling the corner needs a non-linear interpolant.
+        h = 1 / n
+        for i in range(0, n, 2):
+            a, b = i / n, (i + 2) / n
+            if i < n // 2 < i + 2:
+                panel_x = [a + (b - a) * j / 30 for j in range(31)]
+                line([(x, (x - 0.5)**2 / h) for x in panel_x],
+                     fill="#ad6414", width=2, dash=(5, 3))
+            else:
+                line([(a, curve(a)), (b, curve(b))],
+                     fill="#ad6414", width=2, dash=(5, 3))
+        for i in range(n + 1):
+            px, py = point(i / n, curve(i / n))
+            canvas.create_oval(px - 2, py - 2, px + 2, py + 2,
+                               fill="#ad6414", outline="")
+        if n % 4 == 0:
+            caption = f"n = {n}: corner is a panel boundary; both methods match the V."
+        else:
+            caption = f"n = {n}: dashed Simpson curve misses the V; trapezoidal is exact."
     elif topic == "monte":
-        for x in (0.10, 0.35, 0.70, 0.90):
+        for x in MONTE_POINTS[:n]:
             line([(x, 0), (x, curve(x))], fill="#ad6414", dash=(3, 3))
             px, py = point(x, curve(x))
             canvas.create_oval(px - 4, py - 4, px + 4, py + 4, fill="#ad6414", outline="")
-        caption = "Blue: f(x) = x² | Orange: four sample locations"
+        caption = f"Blue: x² | Orange: {n} fixed-sequence sample locations"
     elif topic in ("left", "right", "midpoint", "trapezoid"):
-        caption = "Blue: f(x) = x² | Orange: approximation, n = 2"
+        caption = f"Blue: x² | Orange: approximation, n = {n}"
     else:
-        caption = "Blue: f(x) = x² on [0, 1]"
+        caption = "Blue: f(x) = x² on [0, 1] | Shaded area = 1/3"
 
     canvas.create_text(205, 174, text=caption, width=398, fill="#334155",
                        font=("Arial", 9))
