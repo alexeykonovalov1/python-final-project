@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk
 from lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
 from lesson_diagrams import draw_lesson, diagram_controls, diagram_legend
-from quiz import DEMO_QUESTIONS, grade_quiz
+from quiz_view import QuizView
 from ui_widgets import (PillButton, SegmentedNav, RoundedCard, RoundedProgress,
                         RoundedSlider, RoundedScrollbar, BACKGROUND, SURFACE,
                         HEADER, TEXT, MUTED, ACCENT, ACCENT_HOVER, DARK,
@@ -350,50 +350,8 @@ class Window:
             ttk.Label(card, text=label, style="Card.TLabel").pack(anchor="w", pady=6)
 
     def build_quiz_tab(self):
-        """Display the existing quiz question in a centered card."""
-        bar = ttk.Frame(self.quiz_tab, style="Header.TFrame", padding=(18, 10))
-        bar.pack(fill="x")
-        ttk.Label(bar, text="Quiz: Numerical Integration", style="Header.TLabel").pack(side="left")
-        ttk.Label(bar, text="Offline demo", style="Header.TLabel").pack(side="right")
-
-        center = ttk.Frame(self.quiz_tab, style="Page.TFrame")
-        center.pack(fill="both", expand=True)
-        card = self.make_card(center, padding=(32, 22))
-        card.pack(expand=True, padx=20, pady=12)
-        self.question = DEMO_QUESTIONS[0]
-        ttk.Label(card, text="Question 1 of 1", style="CardMuted.TLabel").pack(pady=(0, 12))
-        ttk.Label(card, text=self.question["question"], style="Question.TLabel",
-                  wraplength=570, justify="center").pack(fill="x", pady=(0, 18))
-        self.answer = tk.IntVar(value=-1)
-        for index, option in enumerate(self.question["options"]):
-            ttk.Radiobutton(card, text=option, variable=self.answer, value=index,
-                            style="Answer.TRadiobutton").pack(fill="x", pady=3)
-        self.feedback = ttk.Label(card, style="CardMuted.TLabel",
-                                  wraplength=570, justify="left")
-        self.feedback.pack(fill="x", pady=(10, 8))
-        buttons = ttk.Frame(card, style="Card.TFrame")
-        buttons.pack(fill="x", pady=(4, 0))
-        ttk.Button(buttons, text="Reset", style="Secondary.TButton",
-                   command=self.reset_quiz).pack(side="left")
-        ttk.Button(buttons, text="Check answer →", style="Primary.TButton",
-                   command=self.check_answer).pack(side="right")
-
-    def check_answer(self):
-        """Grade the selected answer and explain the result."""
-        if self.answer.get() == -1:
-            self.feedback.config(text="Choose an answer first.", style="CardMuted.TLabel")
-            return
-        score, total = grade_quiz([self.question], [self.answer.get()])
-        verdict = "Correct!" if score else "Incorrect."
-        correct = self.question["options"][self.question["correct_index"]]
-        self.feedback.config(text=f"{verdict} Score: {score}/{total}. Correct answer: {correct}. "
-                                  + self.question["explanation"],
-                             style="Correct.TLabel" if score else "Incorrect.TLabel")
-
-    def reset_quiz(self):
-        """Clear the selected answer and feedback."""
-        self.answer.set(-1)
-        self.feedback.config(text="", style="CardMuted.TLabel")
+        """Build the full conceptual quiz screen."""
+        self.quiz_view = QuizView(self.quiz_tab)
 
     def build_history_tab(self):
         """Show the current status of saved quiz and experiment results."""
