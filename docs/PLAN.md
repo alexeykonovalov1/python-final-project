@@ -1,6 +1,6 @@
 # Development roadmap
 
-Alternative topic: pending instructor approval.
+Alternative topic: instructor approval confirmed by the student on December 1, 2026.
 
 ## Phase 1 — Mathematics
 
