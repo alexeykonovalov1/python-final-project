@@ -1,15 +1,61 @@
 # CIS-117 Final Project — Numerical Integration Lab
-# Experiment orchestration and result comparison.
+# Numerical comparisons and reproducible convergence measurements.
+
+import math
+from time import perf_counter
+from integration import (left_riemann, right_riemann, midpoint_riemann,
+                         trapezoidal, simpson, monte_carlo)
+
+# Curated examples on [0,1] with analytically known integrals.
+EXAMPLES = {
+    "x²": (lambda x: x*x, 1/3),
+    "x³": (lambda x: x**3, 1/4),
+    "eˣ": (math.exp, math.e-1),
+    "sin(πx)": (lambda x: math.sin(math.pi*x), 2/math.pi),
+    "|x − 0.5|": (lambda x: abs(x-.5), 1/4),
+    "sin²(4πx)": (lambda x: math.sin(4*math.pi*x)**2, 1/2),
+    "4x(1 − x)": (lambda x: 4*x*(1-x), 2/3),
+}
+METHODS = {
+    "Left": left_riemann, "Right": right_riemann,
+    "Midpoint": midpoint_riemann, "Trapezoidal": trapezoidal,
+    "Simpson": simpson, "Monte Carlo": monte_carlo,
+}
 
 
 def compare_methods(f, a, b, n, exact_value, seed=None):
-    """Return a list of result dictionaries for the integration methods."""
-    # TODO: Time each method; record approximation, absolute error,
-    # elapsed time and actual number of function evaluations.
-    raise NotImplementedError
+    """Return measured estimates, errors, seconds and evaluation counts."""
+    rows = []
+    for name, method in METHODS.items():
+        if name == "Simpson" and n % 2:
+            continue
+        evaluations = 0
+
+        def counted(x):
+            """Count every evaluation of the integrand."""
+            nonlocal evaluations
+            evaluations += 1
+            return f(x)
+
+        start = perf_counter()
+        value = method(counted, a, b, n, seed=seed) if name == "Monte Carlo" else method(counted, a, b, n)
+        seconds = perf_counter() - start
+        rows.append({"method": name, "n": n, "approximation": value,
+                     "error": abs(value-exact_value), "seconds": seconds,
+                     "evaluations": evaluations})
+    return rows
 
 
 def convergence_study(f, a, b, sample_sizes, exact_value):
-    """Collect error measurements for multiple subdivision/sample counts."""
-    # TODO: Repeat Monte Carlo runs with different seeds to estimate RMS error.
-    raise NotImplementedError
+    """Measure deterministic errors and Monte Carlo RMS errors (20 trials)."""
+    results = []
+    for n in sample_sizes:
+        for row in compare_methods(f, a, b, n, exact_value, seed=0):
+            if row["method"] == "Monte Carlo":
+                errors = [monte_carlo(f,a,b,n,seed=i)-exact_value for i in range(20)]
+                row["error"] = math.sqrt(math.fsum(e*e for e in errors)/len(errors))
+                row["error_type"] = "RMS (20 trials)"
+            else:
+                row["error_type"] = "absolute"
+            results.append(row)
+    return results
