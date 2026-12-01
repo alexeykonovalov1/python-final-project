@@ -1,12 +1,16 @@
 # Numerical Integration Lab
 
-**CIS-117 — Python Programming | Fall 2026**
+**An interactive desktop laboratory for learning and exploring numerical integration.**
 
-**Status:** Early prototype. Alternative Python final project approved by the instructor (confirmed by the student on December 1, 2026). The four-mode GUI, 13 conceptual lessons with interactive diagrams and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
+Python · Numerical analysis · Interactive visualization · Educational software
 
-## Objective
+**Development status:** Early prototype. The four-mode GUI, 13 conceptual lessons with interactive diagrams, and one offline quiz question are implemented. The numerical solver, full quiz, Gemini integration, and SQLite persistence are in development.
 
-Build an interactive desktop learning laboratory for numerical integration. Users study methods, predict mathematical results, run numerical experiments, and test their knowledge.
+## Motivation
+
+Numerical integration is more than calculating an approximate area: the choice of method, the shape of the integrand, and the placement of samples can profoundly affect accuracy. Numerical Integration Lab aims to make these relationships visible and understandable for calculus students and anyone beginning numerical analysis.
+
+The application combines conceptual lessons, interactive mathematical diagrams, numerical experiments, and knowledge assessment. Its emphasis is on explaining why a method works, when its assumptions break down, and how to choose an appropriate method.
 
 ## Planned methods
 
@@ -32,7 +36,7 @@ The central learning cycle is **predict → experiment → explain**. Gemini wil
 
 The Learn tab is organized into **Part I — Integration techniques** (seven lessons: foundations plus six methods) and **Part II — Limitations and exceptional cases** (six lessons: changing direction, changing curvature, sharp corners, missed oscillations, Monte Carlo reliability, and method selection). Users may navigate sequentially or jump to either part. It emphasizes monotonicity, curvature, sampling, accuracy, and exceptions such as the V-shaped function where trapezoidal is exact but Simpson is not for a particular grid. The future quiz should test the reasoning taught here, rather than mainly arithmetic. Each lesson's example function and interval stays fixed; different lessons use different examples. Learners adjust the number of rectangles, trapezoids, Simpson subintervals (even only), or Monte Carlo samples. Diagrams redraw without calculating integrals; written numerical examples refer to the initial count. General numerical algorithms remain unfinished.
 
-## Planned features
+## Numerical experimentation — planned
 
 - Select an integrand, interval and number of subdivisions or samples.
 - Compare approximations with independently verified analytical values.
@@ -40,6 +44,10 @@ The Learn tab is organized into **Part I — Integration techniques** (seven les
 - Use Gemini to suggest practice integrals or explain computed results, not as the numerical solver or the source of trusted reference answers.
 - Save and retrieve experiments, quiz questions, user answers and scores using SQLite.
 - Present the results in a Tkinter desktop interface.
+
+## Technical architecture
+
+The application separates the mathematical engine from the educational content, desktop interface, plotting, assessment, and persistence. This makes the numerical methods independently testable and allows the interface and lesson material to evolve without changing the solver.
 
 ## Project structure
 
@@ -90,10 +98,10 @@ Tests for numerical correctness are intentionally skipped until the correspondin
 
 See the [development journal](docs/JOURNAL.md), [mathematical checks](docs/MATH_CHECKS.md), and [references](docs/REFERENCES.md).
 
-## Demonstration video
+## Demonstration
 
-Pending: record a short demonstration of the working application and add its video or accessible link here before submission.
+A walkthrough video and application screenshots will be added once the full workflow has been implemented and tested.
 
-## Submission
+## Project background
 
-Submit the GitHub repository link on Canvas by **December 11, 2026, at 11:59 PM Pacific time**. Instructor approval for the alternative project has been confirmed.
+Started in Fall 2026 as an approved CIS-117 Python Programming final project at College of San Mateo. The application is designed as a standalone educational tool rather than an assignment-specific exercise. See the [development roadmap](docs/PLAN.md) for current milestones.
