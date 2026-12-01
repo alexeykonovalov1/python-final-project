@@ -1,4 +1,2 @@
-# Planned external dependencies; Tkinter and SQLite are standard library modules.
-google-genai
-matplotlib
-python-dotenv
+# Gemini SDK, matching Homework 14. Tkinter and SQLite are built in.
+google-genai>=2.12.1,<3
