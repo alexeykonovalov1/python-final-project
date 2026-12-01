@@ -27,8 +27,9 @@ Alternative topic: pending instructor approval.
 - [ ] Save and retrieve experiment history using SQLite.
 - [x] Create Learn, Experiment, Quiz and History tabs.
 - [x] Add introductory lesson content and an offline quiz demo.
-- [x] Add eight conceptual lessons, diagrams, worked examples and lesson navigation.
+- [x] Add conceptual lessons, diagrams, worked examples and lesson navigation.
 - [x] Add adjustable subdivision/sample controls and contextual diagram feedback.
+- [x] Separate 13 lessons into techniques and limitations/exception cases, with dedicated navigation and visual counterexamples.
 - [ ] Test the Learn tab locally and refine the explanations.
 - [ ] Derive general formulas independently when implementing the methods.
 - [ ] Design conceptual quiz questions tied to lessons: under/overestimation, curvature, method selection, and sampling limitations.
