@@ -18,3 +18,14 @@ def save_experiment(experiment):
 def load_experiments():
     """Return saved experiments for the history screen."""
     raise NotImplementedError
+
+
+def save_quiz_attempt(topic, difficulty, questions, answers, score):
+    """Save a completed quiz and its individual answers."""
+    # TODO: Store question text, options, verified keys, explanations and score.
+    raise NotImplementedError
+
+
+def load_quiz_attempts():
+    """Return saved quiz attempts and answers for the history screen."""
+    raise NotImplementedError
