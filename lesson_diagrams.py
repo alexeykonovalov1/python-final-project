@@ -3,6 +3,7 @@
 
 import math
 import random
+from plot_render import SmoothPlot
 
 
 _rng = random.Random(117)
@@ -31,7 +32,17 @@ def draw_lesson(canvas, topic, n=None):
         raise ValueError("Invalid diagram count.")
     canvas.delete("all")
     corner = topic == "simpson"
-    left, top, width, height = 48, 14, 320, 125
+    # Use up to 150% of the original graph size, shrinking only to fit the card.
+    available = canvas.winfo_width()
+    if available <= 1:
+        available = int(canvas.cget("width"))
+    canvas_height = canvas.winfo_height()
+    if canvas_height <= 1:
+        canvas_height = int(canvas.cget("height"))
+    width = max(40, min(480, available - 74, (canvas_height - 45)*320/125))
+    height = width * 125 / 320
+    left, top = (available-width)/2, 15
+    canvas = SmoothPlot(canvas, available, canvas_height)
     y_max = 0.6 if corner else 1.1
 
     def point(x, y):
@@ -82,10 +93,10 @@ def draw_lesson(canvas, topic, n=None):
     line([(0, 0), (0, y_max)], fill="#64748b")
     for x in (0, 0.5, 1):
         px, py = point(x, 0)
-        canvas.create_text(px, py + 12, text=str(x), fill="#334155")
+        canvas.create_text(px, py + 12, text=str(x), fill="#334155", font=("Segoe UI", 11))
     for y in (0.25, 0.5) if corner else (0.5, 1):
         px, py = point(0, y)
-        canvas.create_text(px - 7, py, text=str(y), anchor="e", fill="#334155")
+        canvas.create_text(px - 7, py, text=str(y), anchor="e", fill="#334155", font=("Segoe UI", 11))
 
     xs = [i / 400 for i in range(401)]
     line([(x, curve(x)) for x in xs], fill="#2563eb", width=3)
@@ -140,5 +151,17 @@ def draw_lesson(canvas, topic, n=None):
     else:
         caption = "Blue: f(x) = x² on [0, 1] | Shaded area = 1/3"
 
-    canvas.create_text(205, 174, text=caption, width=398, fill="#334155",
-                       font=("Arial", 9))
+    canvas.finish()
+    return caption
+
+
+def diagram_legend(topic, n):
+    """Return the original example's curve label, approximation label and count."""
+    curves = {"turning": "4x(1 − x)", "curvature": "0.5 + 0.4 sin(2πx)",
+              "oscillation": "sin²(4πx)", "simpson": "|x − 0.5|"}
+    labels = {"turning": "Left rectangles", "curvature": "Midpoint rectangles",
+              "oscillation": "Trapezoidal grid", "monte": "Sample locations",
+              "simpson": "Simpson panels", "simpson_smooth": "Simpson panels",
+              "curve": "Shaded area = 1/3"}
+    return (curves.get(topic, "x²"), labels.get(topic, "Approximation"),
+            "" if topic == "curve" else f"n = {n}")
