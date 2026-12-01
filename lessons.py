@@ -113,7 +113,7 @@ LESSONS = {
         "sections": [
             ("The limitation", "A fixed sampling grid can completely miss narrow peaks or rapid oscillations, even for a smooth function."),
             ("Counterexample", "Consider f(x) = sin²(4πx) on [0, 1]. The exact integral is 1/2."),
-            ("Observe the graph", "At n = 4 or 8, all equally spaced endpoint samples are zero. Left, right and trapezoidal rules therefore return zero; Simpson's also returns zero for those even counts. Midpoint also returns zero at n = 4."),
+            ("Observe the graph", "At n = 4 or 8, all equally spaced endpoint samples are zero. Left, right and trapezoidal rules therefore return zero; Simpson's also returns zero for those even counts. At n = 4, midpoint samples instead land at the peaks and return 1, an overestimate."),
             ("Try n = 5 or 9", "The endpoint samples no longer all land at zeros. The trapezoidal diagram shows how changing the grid can reveal the oscillations."),
             ("Takeaway", "A smooth curve is not enough to guarantee accuracy on a coarse grid. Refine or change the sampling grid; split at known trouble spots. Random samples can also miss narrow features."),
         ],
