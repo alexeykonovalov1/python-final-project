@@ -4,7 +4,7 @@
 import tkinter as tk
 from tkinter import ttk
 from lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
-from lesson_diagrams import draw_lesson, diagram_controls
+from lesson_diagrams import draw_lesson, diagram_controls, diagram_legend
 from quiz import DEMO_QUESTIONS, grade_quiz
 from ui_widgets import (PillButton, SegmentedNav, RoundedCard, RoundedProgress,
                         RoundedSlider, RoundedScrollbar, BACKGROUND, SURFACE,
@@ -185,9 +185,23 @@ class Window:
         diagram_card.grid(row=0, column=1, sticky="nsew")
         diagram = diagram_card.content
         ttk.Label(diagram, text="Interactive example", style="CardTitle.TLabel").pack(anchor="w")
-        self.lesson_canvas = tk.Canvas(diagram, width=410, height=194, bg=CARD,
+        self.lesson_canvas = tk.Canvas(diagram, width=360, height=242, bg=CARD,
                                        highlightthickness=0)
-        self.lesson_canvas.pack(anchor="center", pady=(8, 4))
+        self.lesson_canvas.pack(fill="x", pady=(8, 4))
+        self.lesson_canvas.bind("<Configure>", self.schedule_plot_resize)
+        self.plot_resize_job = None
+        legend = ttk.Frame(diagram, style="Card.TFrame")
+        legend.pack(fill="x", pady=(0, 12))
+        legend.columnconfigure(0, weight=1)
+        self.curve_legend = tk.Label(legend, bg=CARD, fg="#2563eb",
+                                     font=("Segoe UI", 11, "bold"), anchor="w")
+        self.curve_legend.grid(row=0, column=0, sticky="w")
+        self.approx_legend = tk.Label(legend, bg=CARD, fg="#ad6414",
+                                      font=("Segoe UI", 11, "bold"), anchor="w")
+        self.approx_legend.grid(row=1, column=0, sticky="w")
+        self.n_legend = tk.Label(legend, bg=TRACK, fg=DARK, padx=10, pady=4,
+                                 font=("Segoe UI", 11, "bold"))
+        self.n_legend.grid(row=0, column=1, rowspan=2, sticky="e", padx=(8, 0))
         self.count_label = ttk.Label(diagram, style="CardMuted.TLabel")
         self.count_label.pack(anchor="w")
         self.diagram_count = tk.IntVar(value=2)
@@ -271,6 +285,17 @@ class Window:
         self.previous_lesson.set_enabled(index != 0)
         self.next_lesson.set_enabled(index != len(LESSONS) - 1)
 
+    def schedule_plot_resize(self, event=None):
+        """Debounce graph redraws while the window is being resized."""
+        if self.plot_resize_job is not None:
+            self.window.after_cancel(self.plot_resize_job)
+        self.plot_resize_job = self.window.after(80, self.redraw_resized_plot)
+
+    def redraw_resized_plot(self):
+        """Render the diagram once its new size has settled."""
+        self.plot_resize_job = None
+        self.refresh_diagram()
+
     def refresh_diagram(self, value=None):
         """Update the current diagram and conceptual feedback."""
         topic = get_lesson(self.method.get())["plot"]
@@ -279,6 +304,15 @@ class Window:
         if not minimum <= n <= maximum or (n - minimum) % step:
             n = initial
         draw_lesson(self.lesson_canvas, topic, n)
+        curve_label, approximation, count = diagram_legend(topic, n)
+        self.curve_legend.config(text="━  " + curve_label)
+        self.approx_legend.config(text="■  " + approximation,
+                                  fg="#2465a3" if topic == "curve" else "#ad6414")
+        self.n_legend.config(text=count)
+        if count:
+            self.n_legend.grid()
+        else:
+            self.n_legend.grid_remove()
         tips = {
             "curve": "The function and integration interval stay fixed.",
             "left": "Increase n: thinner rectangles reduce underestimation for this increasing curve.",
