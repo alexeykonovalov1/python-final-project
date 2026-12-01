@@ -8,24 +8,41 @@ from lesson_diagrams import draw_lesson, diagram_controls
 from quiz import DEMO_QUESTIONS, grade_quiz
 
 
+BG = "#f0f5f6"
+CARD = "#ffffff"
+NAV = "#d0d9e2"
+INK = "#132638"
+MUTED = "#536779"
+BLUE = "#203f62"
+HOVER = "#31577d"
+BORDER = "#d6e0e5"
+
+
 class Window:
     """Main application window."""
 
     def __init__(self):
-        """Create the window and its four modes."""
+        """Create the window, theme and four tabs."""
         self.window = tk.Tk()
         self.window.title("Numerical Integration Lab")
-        self.window.geometry("880x780")
-        self.window.minsize(680, 550)
-        ttk.Label(self.window, text="Numerical Integration Lab",
-                  font=("Arial", 20, "bold")).pack(pady=16)
+        self.window.geometry("1100x780")
+        self.window.minsize(860, 690)
+        self.window.configure(bg=BG)
+        self.configure_styles()
 
-        self.tabs = ttk.Notebook(self.window)
-        self.tabs.pack(fill="both", expand=True, padx=16, pady=12)
-        self.learn_tab = ttk.Frame(self.tabs, padding=20)
-        self.experiment_tab = ttk.Frame(self.tabs, padding=20)
-        self.quiz_tab = ttk.Frame(self.tabs, padding=20)
-        self.history_tab = ttk.Frame(self.tabs, padding=20)
+        header = ttk.Frame(self.window, style="Header.TFrame", padding=(28, 14))
+        header.pack(fill="x")
+        ttk.Label(header, text="Numerical Integration Lab",
+                  style="Brand.TLabel").pack(side="left")
+        ttk.Label(header, text="CIS-117  /  Fall 2026",
+                  style="Header.TLabel").pack(side="right")
+
+        self.tabs = ttk.Notebook(self.window, style="App.TNotebook")
+        self.tabs.pack(fill="both", expand=True, padx=28, pady=(16, 24))
+        self.learn_tab = ttk.Frame(self.tabs, style="Page.TFrame")
+        self.experiment_tab = ttk.Frame(self.tabs, style="Page.TFrame")
+        self.quiz_tab = ttk.Frame(self.tabs, style="Page.TFrame")
+        self.history_tab = ttk.Frame(self.tabs, style="Page.TFrame")
         for frame, name in [(self.learn_tab, "Learn"),
                             (self.experiment_tab, "Experiment"),
                             (self.quiz_tab, "Quiz"),
@@ -37,64 +54,140 @@ class Window:
         self.build_quiz_tab()
         self.build_history_tab()
 
+    def configure_styles(self):
+        """Set the shared colors, fonts and widget styles."""
+        style = ttk.Style(self.window)
+        style.theme_use("clam")
+        style.configure(".", font=("Segoe UI", 11), foreground=INK,
+                        background=BG)
+        style.configure("Page.TFrame", background=BG)
+        style.configure("Card.TFrame", background=CARD)
+        style.configure("Header.TFrame", background=NAV)
+        style.configure("Brand.TLabel", background=NAV,
+                        font=("Segoe UI", 17, "bold"), foreground=INK)
+        style.configure("Header.TLabel", background=NAV, foreground=INK)
+        style.configure("Title.TLabel", background=BG,
+                        font=("Segoe UI", 21, "bold"), foreground=INK)
+        style.configure("Muted.TLabel", background=BG, foreground=MUTED)
+        style.configure("Card.TLabel", background=CARD, foreground=INK)
+        style.configure("CardMuted.TLabel", background=CARD, foreground=MUTED)
+        style.configure("CardTitle.TLabel", background=CARD, foreground=INK,
+                        font=("Segoe UI", 16, "bold"))
+        style.configure("Question.TLabel", background=CARD, foreground=INK,
+                        font=("Segoe UI", 19, "bold"))
+        style.configure("Correct.TLabel", background=CARD, foreground="#176344")
+        style.configure("Incorrect.TLabel", background=CARD, foreground="#9c3838")
+        style.configure("Primary.TButton", background=BLUE, foreground=CARD,
+                        borderwidth=0, padding=(20, 11), font=("Segoe UI", 11, "bold"))
+        style.map("Primary.TButton",
+                  background=[("disabled", BORDER), ("pressed", "#17314e"), ("active", HOVER)],
+                  foreground=[("disabled", MUTED), ("!disabled", CARD)])
+        style.configure("Secondary.TButton", background="#e6edf2", foreground=BLUE,
+                        borderwidth=0, padding=(15, 10))
+        style.map("Secondary.TButton",
+                  background=[("disabled", BG), ("active", NAV)],
+                  foreground=[("disabled", MUTED)])
+        style.configure("Answer.TRadiobutton", background="#f4f7f9",
+                        foreground=INK, padding=(14, 11), font=("Segoe UI", 12))
+        style.map("Answer.TRadiobutton",
+                  background=[("selected", "#dce8f2"), ("active", "#e6edf2")])
+        style.configure("App.TNotebook", background=BG, borderwidth=0,
+                        tabmargins=(0, 0, 0, 10))
+        style.configure("App.TNotebook.Tab", background="#e1e8ed", foreground=MUTED,
+                        padding=(25, 11), font=("Segoe UI", 11, "bold"), borderwidth=0)
+        style.map("App.TNotebook.Tab",
+                  background=[("selected", BLUE), ("active", NAV)],
+                  foreground=[("selected", CARD), ("active", INK)])
+        style.configure("TCombobox", fieldbackground=CARD, padding=7,
+                        selectbackground=CARD, selectforeground=INK)
+        style.map("TCombobox", fieldbackground=[("readonly", CARD)],
+                  foreground=[("readonly", INK)])
+        style.configure("Horizontal.TProgressbar", background=BLUE,
+                        troughcolor="#e1e8ed", borderwidth=0, thickness=5)
+
+    def make_card(self, parent, padding=22):
+        """Create a white panel with consistent internal spacing."""
+        return ttk.Frame(parent, style="Card.TFrame", padding=padding)
+
     def build_learn_tab(self):
-        """Build a scrollable conceptual learning section."""
+        """Build the lesson selector, diagram and scrollable reading card."""
         ttk.Label(self.learn_tab, text="Learn numerical integration",
-                  font=("Arial", 14, "bold")).pack(anchor="w")
-        parts = ttk.Frame(self.learn_tab)
-        parts.pack(fill="x", pady=(8, 0))
-        ttk.Button(parts, text="Part I: Techniques",
-                   command=lambda: self.jump_to_part(PART_ONE)).pack(side="left", padx=(0, 8))
-        ttk.Button(parts, text="Part II: Limitations and exceptions",
-                   command=lambda: self.jump_to_part(PART_TWO)).pack(side="left")
-        self.part_heading = ttk.Label(self.learn_tab, font=("Arial", 11, "bold"))
-        self.part_heading.pack(anchor="w", pady=(8, 0))
+                  style="Title.TLabel").pack(anchor="w", pady=(4, 8))
+        parts = ttk.Frame(self.learn_tab, style="Page.TFrame")
+        parts.pack(fill="x", pady=(0, 12))
+        self.techniques_button = ttk.Button(parts, text="Part I: Techniques",
+                    style="Primary.TButton", command=lambda: self.jump_to_part(PART_ONE))
+        self.techniques_button.pack(side="left", padx=(0, 8))
+        self.limitations_button = ttk.Button(parts, text="Part II: Limitations and exceptions",
+                    style="Secondary.TButton", command=lambda: self.jump_to_part(PART_TWO))
+        self.limitations_button.pack(side="left")
+
+        top = self.make_card(self.learn_tab, padding=(18, 12))
+        top.pack(fill="x", pady=(0, 12))
+        self.part_heading = ttk.Label(top, style="CardMuted.TLabel")
+        self.part_heading.pack(anchor="w")
         self.method = tk.StringVar(value=next(iter(LESSONS)))
-        selector = ttk.Combobox(self.learn_tab, textvariable=self.method,
-                                values=list(LESSONS), state="readonly", width=52)
-        selector.pack(anchor="w", pady=8)
+        selector = ttk.Combobox(top, textvariable=self.method, values=list(LESSONS),
+                                state="readonly", width=55)
+        selector.pack(fill="x", pady=(5, 0))
         selector.bind("<<ComboboxSelected>>", self.show_lesson)
 
-        self.lesson_canvas = tk.Canvas(self.learn_tab, width=410, height=194,
-                                       background="white", highlightthickness=1,
-                                       highlightbackground="#cbd5e1")
-        self.lesson_canvas.pack(anchor="center", pady=(0, 4))
+        content = ttk.Frame(self.learn_tab, style="Page.TFrame")
+        content.pack(fill="both", expand=True)
+        content.columnconfigure(0, weight=1, minsize=320)
+        content.columnconfigure(1, weight=1)
+        content.rowconfigure(0, weight=1)
 
-        controls = ttk.Frame(self.learn_tab)
-        controls.pack(fill="x", pady=(0, 8))
-        self.count_label = ttk.Label(controls)
-        self.count_label.pack(anchor="w")
-        self.diagram_count = tk.IntVar(value=2)
-        self.count_slider = tk.Scale(
-            controls, variable=self.diagram_count, orient="horizontal",
-            from_=1, to=40, resolution=1, showvalue=True
-        )
-        self.count_slider.pack(fill="x")
-        self.diagram_tip = ttk.Label(controls, wraplength=590)
-        self.diagram_tip.pack(anchor="w")
-        self.count_slider.config(command=self.refresh_diagram)
-
-        reading = ttk.Frame(self.learn_tab)
-        reading.pack(fill="both", expand=True)
-        scrollbar = ttk.Scrollbar(reading)
+        reading = self.make_card(content, padding=16)
+        reading.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+        ttk.Label(reading, text="Explanation", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 8))
+        text_frame = ttk.Frame(reading, style="Card.TFrame")
+        text_frame.pack(fill="both", expand=True)
+        scrollbar = ttk.Scrollbar(text_frame)
         scrollbar.pack(side="right", fill="y")
-        self.lesson_text = tk.Text(reading, wrap="word", font=("Arial", 11),
-                                   padx=12, pady=8, height=8,
+        self.lesson_text = tk.Text(text_frame, wrap="word", font=("Segoe UI", 11),
+                                   bg=CARD, fg=INK, relief="flat", borderwidth=0,
+                                   padx=2, pady=2, width=28, height=6,
                                    yscrollcommand=scrollbar.set)
         self.lesson_text.pack(side="left", fill="both", expand=True)
         scrollbar.config(command=self.lesson_text.yview)
-        self.lesson_text.tag_configure("heading", font=("Arial", 12, "bold"),
-                                       spacing1=10, spacing3=4)
+        self.lesson_text.tag_configure("heading", font=("Segoe UI", 12, "bold"),
+                                       foreground=BLUE, spacing1=9, spacing3=4)
         self.lesson_text.tag_configure("body", spacing3=6)
-        navigation = ttk.Frame(self.learn_tab)
-        navigation.pack(fill="x", pady=(8, 0))
-        self.previous_lesson = ttk.Button(navigation, text="Previous",
-                                         command=lambda: self.move_lesson(-1))
+
+        diagram = self.make_card(content, padding=14)
+        diagram.grid(row=0, column=1, sticky="nsew")
+        ttk.Label(diagram, text="Interactive example", style="CardTitle.TLabel").pack(anchor="w")
+        self.lesson_canvas = tk.Canvas(diagram, width=410, height=194, bg=CARD,
+                                       highlightthickness=0)
+        self.lesson_canvas.pack(anchor="center", pady=(8, 4))
+        self.count_label = ttk.Label(diagram, style="CardMuted.TLabel")
+        self.count_label.pack(anchor="w")
+        self.diagram_count = tk.IntVar(value=2)
+        self.count_slider = tk.Scale(diagram, variable=self.diagram_count,
+                                     orient="horizontal", from_=1, to=40,
+                                     resolution=1, showvalue=True, bg=CARD, fg=INK,
+                                     troughcolor="#dce6ee", activebackground=HOVER,
+                                     highlightthickness=0, relief="flat", bd=0)
+        self.count_slider.pack(fill="x")
+        self.diagram_tip = ttk.Label(diagram, style="CardMuted.TLabel",
+                                     wraplength=395, justify="left")
+        self.diagram_tip.pack(anchor="w", fill="x", pady=(6, 0))
+        self.count_slider.config(command=self.refresh_diagram)
+
+        navigation = ttk.Frame(self.learn_tab, style="Page.TFrame")
+        navigation.pack(fill="x", pady=(12, 0))
+        self.previous_lesson = ttk.Button(navigation, text="← Previous",
+                            style="Secondary.TButton", command=lambda: self.move_lesson(-1))
         self.previous_lesson.pack(side="left")
-        self.lesson_progress = ttk.Label(navigation)
-        self.lesson_progress.pack(side="left", expand=True)
-        self.next_lesson = ttk.Button(navigation, text="Next",
-                                     command=lambda: self.move_lesson(1))
+        progress = ttk.Frame(navigation, style="Page.TFrame")
+        progress.pack(side="left", expand=True, padx=20)
+        self.lesson_progress = ttk.Label(progress, style="Muted.TLabel")
+        self.lesson_progress.pack()
+        self.lesson_bar = ttk.Progressbar(progress, maximum=len(LESSONS), length=180)
+        self.lesson_bar.pack(pady=(5, 0))
+        self.next_lesson = ttk.Button(navigation, text="Next →",
+                            style="Primary.TButton", command=lambda: self.move_lesson(1))
         self.next_lesson.pack(side="right")
         self.show_lesson()
 
@@ -116,13 +209,17 @@ class Window:
         """Refresh the diagram, lesson text and navigation."""
         lesson = get_lesson(self.method.get())
         self.part_heading.config(text=lesson["part"])
+        self.techniques_button.config(style="Primary.TButton" if lesson["part"] == PART_ONE else "Secondary.TButton")
+        self.limitations_button.config(style="Primary.TButton" if lesson["part"] == PART_TWO else "Secondary.TButton")
         topic = lesson["plot"]
         minimum, maximum, step, initial, label = diagram_controls(topic)
-        self.count_slider.config(state="normal", from_=minimum, to=maximum, resolution=step)
+        # Disable slider callbacks while switching to a new lesson.
+        self.count_slider.config(command="", state="normal", from_=minimum, to=maximum, resolution=step)
         self.diagram_count.set(initial)
         self.count_label.config(text=label)
         if topic == "curve":
             self.count_slider.config(state="disabled")
+        self.count_slider.config(command=self.refresh_diagram)
         self.refresh_diagram()
         self.lesson_text.config(state="normal")
         self.lesson_text.delete("1.0", "end")
@@ -137,6 +234,7 @@ class Window:
         part_index = part_topics.index(self.method.get()) + 1
         self.lesson_progress.config(
             text=f"Part lesson {part_index}/{len(part_topics)} | Overall {index + 1}/{len(LESSONS)}")
+        self.lesson_bar.config(value=index + 1)
         self.previous_lesson.config(state="disabled" if index == 0 else "normal")
         self.next_lesson.config(state="disabled" if index == len(LESSONS) - 1 else "normal")
 
@@ -169,54 +267,75 @@ class Window:
         self.diagram_tip.config(text=tip)
 
     def build_experiment_tab(self):
-        """Reserve the experiment interface for the numerical algorithms."""
-        ttk.Label(self.experiment_tab, text="Predict → Experiment → Explain",
-                  font=("Arial", 14, "bold")).pack(anchor="w", pady=10)
-        ttk.Label(self.experiment_tab,
-                  text="Planned: choose an integrand, bounds and sample count; "
-                       "predict the result; compare approximations, errors and graphs.",
-                  wraplength=680).pack(anchor="w")
-        ttk.Label(self.experiment_tab, text="Numerical methods are not implemented yet.").pack(anchor="w", pady=15)
+        """Show the current status of the numerical calculator."""
+        ttk.Label(self.experiment_tab, text="Experiment", style="Title.TLabel").pack(anchor="w", pady=(4, 12))
+        card = self.make_card(self.experiment_tab, padding=28)
+        card.pack(fill="x", pady=8)
+        ttk.Label(card, text="Numerical integration calculator",
+                  style="CardTitle.TLabel").pack(anchor="w")
+        ttk.Label(card, text="The calculator is not implemented yet. This section will compare numerical methods.",
+                  style="CardMuted.TLabel", wraplength=650).pack(anchor="w", pady=(10, 20))
+        ttk.Separator(card).pack(fill="x", pady=(0, 14))
+        for label in ("Function and interval", "Integration method and subdivisions", "Approximation and error"):
+            ttk.Label(card, text=label, style="Card.TLabel").pack(anchor="w", pady=6)
 
     def build_quiz_tab(self):
-        """Display an offline demonstration question with feedback."""
-        ttk.Label(self.quiz_tab, text="Offline demo — 1 question",
-                  font=("Arial", 14, "bold")).pack(anchor="w", pady=8)
+        """Display the existing quiz question in a centered card."""
+        bar = ttk.Frame(self.quiz_tab, style="Header.TFrame", padding=(18, 10))
+        bar.pack(fill="x")
+        ttk.Label(bar, text="Quiz: Numerical Integration", style="Header.TLabel").pack(side="left")
+        ttk.Label(bar, text="Offline demo", style="Header.TLabel").pack(side="right")
+
+        center = ttk.Frame(self.quiz_tab, style="Page.TFrame")
+        center.pack(fill="both", expand=True)
+        card = self.make_card(center, padding=(32, 22))
+        card.pack(expand=True, padx=20, pady=12)
         self.question = DEMO_QUESTIONS[0]
-        ttk.Label(self.quiz_tab, text=self.question["question"],
-                  wraplength=680).pack(anchor="w", pady=8)
+        ttk.Label(card, text="Question 1 of 1", style="CardMuted.TLabel").pack(pady=(0, 12))
+        ttk.Label(card, text=self.question["question"], style="Question.TLabel",
+                  wraplength=570, justify="center").pack(fill="x", pady=(0, 18))
         self.answer = tk.IntVar(value=-1)
         for index, option in enumerate(self.question["options"]):
-            ttk.Radiobutton(self.quiz_tab, text=option, variable=self.answer,
-                            value=index).pack(anchor="w", pady=3)
-        ttk.Button(self.quiz_tab, text="Check prediction",
-                   command=self.check_answer).pack(anchor="w", pady=10)
-        self.feedback = ttk.Label(self.quiz_tab, wraplength=680)
-        self.feedback.pack(anchor="w", pady=8)
-        ttk.Button(self.quiz_tab, text="Reset", command=self.reset_quiz).pack(anchor="w")
+            ttk.Radiobutton(card, text=option, variable=self.answer, value=index,
+                            style="Answer.TRadiobutton").pack(fill="x", pady=3)
+        self.feedback = ttk.Label(card, style="CardMuted.TLabel",
+                                  wraplength=570, justify="left")
+        self.feedback.pack(fill="x", pady=(10, 8))
+        buttons = ttk.Frame(card, style="Card.TFrame")
+        buttons.pack(fill="x", pady=(4, 0))
+        ttk.Button(buttons, text="Reset", style="Secondary.TButton",
+                   command=self.reset_quiz).pack(side="left")
+        ttk.Button(buttons, text="Check answer →", style="Primary.TButton",
+                   command=self.check_answer).pack(side="right")
 
     def check_answer(self):
         """Grade the selected answer and explain the result."""
         if self.answer.get() == -1:
-            self.feedback.config(text="Choose an answer first.")
+            self.feedback.config(text="Choose an answer first.", style="CardMuted.TLabel")
             return
         score, total = grade_quiz([self.question], [self.answer.get()])
         verdict = "Correct!" if score else "Incorrect."
-        self.feedback.config(text=f"{verdict} Score: {score}/{total}. "
-                                  + self.question["explanation"])
+        correct = self.question["options"][self.question["correct_index"]]
+        self.feedback.config(text=f"{verdict} Score: {score}/{total}. Correct answer: {correct}. "
+                                  + self.question["explanation"],
+                             style="Correct.TLabel" if score else "Incorrect.TLabel")
 
     def reset_quiz(self):
         """Clear the selected answer and feedback."""
         self.answer.set(-1)
-        self.feedback.config(text="")
+        self.feedback.config(text="", style="CardMuted.TLabel")
 
     def build_history_tab(self):
-        """Reserve a screen for saved experiments and quiz attempts."""
-        ttk.Label(self.history_tab, text="Experiment and quiz history",
-                  font=("Arial", 14, "bold")).pack(anchor="w", pady=10)
-        ttk.Label(self.history_tab,
-                  text="SQLite storage is not connected yet. Demo quiz attempts are not saved.",
-                  wraplength=680).pack(anchor="w")
+        """Show the current status of saved quiz and experiment results."""
+        ttk.Label(self.history_tab, text="History", style="Title.TLabel").pack(anchor="w", pady=(4, 12))
+        card = self.make_card(self.history_tab, padding=28)
+        card.pack(fill="x", pady=8)
+        ttk.Label(card, text="Saved results", style="CardTitle.TLabel").pack(anchor="w")
+        ttk.Label(card, text="No saved results yet. SQLite storage is not connected.",
+                  style="CardMuted.TLabel", wraplength=650).pack(anchor="w", pady=(10, 20))
+        ttk.Separator(card).pack(fill="x", pady=(0, 14))
+        ttk.Label(card, text="Demo quiz attempts are not saved.",
+                  style="Card.TLabel").pack(anchor="w")
 
     def run(self):
         """Start the Tkinter event loop."""
