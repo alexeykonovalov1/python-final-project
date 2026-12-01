@@ -2,7 +2,7 @@
 
 **CIS-117 — Python Programming | Fall 2026**
 
-**Status:** Early prototype. Alternative project approval has not been documented here. The four-mode GUI, 13 conceptual lessons with interactive diagrams and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
+**Status:** Early prototype. Alternative Python final project approved by the instructor (confirmed by the student on December 1, 2026). The four-mode GUI, 13 conceptual lessons with interactive diagrams and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
 
 ## Objective
 
@@ -96,4 +96,4 @@ Pending: record a short demonstration of the working application and add its vid
 
 ## Submission
 
-Submit the GitHub repository link on Canvas by **December 11, 2026, at 11:59 PM Pacific time**. Confirm instructor approval before proceeding with the alternative project.
+Submit the GitHub repository link on Canvas by **December 11, 2026, at 11:59 PM Pacific time**. Instructor approval for the alternative project has been confirmed.
