@@ -63,7 +63,11 @@ class Window:
 
     def show_page(self, index):
         """Raise the selected application page."""
-        self.pages[index].tkraise()
+        for i, page in enumerate(self.pages):
+            if i == index:
+                page.grid()
+            else:
+                page.grid_remove()
 
     def configure_styles(self):
         """Set the shared colors, fonts and widget styles."""
