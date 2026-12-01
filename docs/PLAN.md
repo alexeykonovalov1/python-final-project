@@ -1,0 +1,41 @@
+# Development roadmap
+
+Alternative topic: pending instructor approval.
+
+## Phase 1 — Mathematics
+
+- [ ] Derive the formula for each numerical integration method.
+- [ ] Implement left, right and midpoint Riemann sums.
+- [ ] Implement trapezoidal rule and Simpson's rule.
+- [ ] Implement Monte Carlo integration.
+- [ ] Validate bounds and subdivision/sample counts.
+- [ ] Test against analytically known definite integrals.
+
+## Phase 2 — Experiments
+
+- [ ] Select a small collection of functions with known exact integrals.
+- [ ] Compare approximation, absolute error and elapsed time.
+- [ ] Count actual function evaluations for fair comparisons.
+- [ ] Study error against increasing sample counts.
+- [ ] Repeat Monte Carlo trials and report RMS error or uncertainty.
+- [ ] Plot results and convergence.
+
+## Phase 3 — Application
+
+- [ ] Connect the numerical methods to Tkinter controls.
+- [ ] Organize results using lists and dictionaries.
+- [ ] Save and retrieve experiment history using SQLite.
+- [ ] Integrate Gemini for practice problems and explanations.
+- [ ] Test invalid input, missing API key and API failure handling.
+
+## Phase 4 — Submission
+
+- [ ] Review header comments and docstrings.
+- [ ] Run the program locally and test all features.
+- [ ] Record a short demonstration and add it to README.
+- [ ] Confirm the public repository contains no credentials.
+- [ ] Submit the repository link by December 11 at 11:59 PM.
+
+## Start here next time
+
+Open `integration.py`. Begin with the left Riemann sum, then test it before moving to the right and midpoint methods. The function bodies have deliberately been left unfinished.

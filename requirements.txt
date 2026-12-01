@@ -1,0 +1,4 @@
+# Planned external dependencies; Tkinter and SQLite are standard library modules.
+google-genai
+matplotlib
+python-dotenv
