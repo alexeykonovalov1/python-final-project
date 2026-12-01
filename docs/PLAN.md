@@ -25,7 +25,15 @@ Alternative topic: pending instructor approval.
 - [ ] Connect the numerical methods to Tkinter controls.
 - [ ] Organize results using lists and dictionaries.
 - [ ] Save and retrieve experiment history using SQLite.
-- [ ] Integrate Gemini for practice problems and explanations.
+- [x] Create Learn, Experiment, Quiz and History tabs.
+- [x] Add introductory lesson content and an offline quiz demo.
+- [ ] Extend lessons with verified formulas, derivations and visual examples.
+- [ ] Implement the predict → experiment → explain workflow.
+- [ ] Integrate Gemini for practice problems, explanations and at least five quiz questions per session.
+- [ ] Validate generated question structure and independently verify answer keys.
+- [ ] Grade complete quizzes in Python and display answers, explanations and scores.
+- [ ] Store and retrieve quiz attempts, individual answers and scores in SQLite.
+- [ ] Run quiz tests and test GUI interaction.
 - [ ] Test invalid input, missing API key and API failure handling.
 
 ## Phase 4 — Submission
