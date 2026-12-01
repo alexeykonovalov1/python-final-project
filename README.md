@@ -6,7 +6,7 @@
 
 ## Objective
 
-Build an interactive desktop learning laboratory for numerical integration. Users study methods, predict mathematical results, run numerical experiments, and test their knowledge. The research extension investigates accuracy, convergence and computational efficiency separately from the coursework.
+Build an interactive desktop learning laboratory for numerical integration. Users study methods, predict mathematical results, run numerical experiments, and test their knowledge.
 
 ## Planned methods
 
@@ -86,9 +86,9 @@ When ready to integrate Gemini, copy `.env.example` to `.env` and add your own G
 
 Tests for numerical correctness are intentionally skipped until the corresponding methods are implemented. Quiz scoring tests can be run without an API key.
 
-## Research extension
+## Project documentation
 
-See [research/](research/) for the journal, preliminary research questions and references. Keep future Honors research distinct from the original coursework.
+See the [development journal](docs/JOURNAL.md), [mathematical checks](docs/MATH_CHECKS.md), and [references](docs/REFERENCES.md).
 
 ## Demonstration video
 
