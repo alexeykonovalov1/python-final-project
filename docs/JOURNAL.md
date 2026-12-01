@@ -39,6 +39,12 @@ A dated record of mathematical derivations, experiments, observations, and open 
 
 - The student confirmed instructor approval of the alternative Python final project.
 
+## 2026-12-01 — Quiz and AI implementation plan
+
+- Next milestone: a five-question conceptual quiz aligned with both curriculum parts, using verified mathematical scenarios and explanatory feedback.
+- Gemini will help vary question wording and explain locally computed experiment results. Python will control trusted answers and grading; invalid or unverifiable API responses will fall back to verified offline questions.
+- Updated the development roadmap with implementation order and validation requirements. No quiz, numerical algorithm, API, or database implementation was changed in this documentation update.
+
 ## Entry template
 
 ### YYYY-MM-DD — Topic
