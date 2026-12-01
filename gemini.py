@@ -1,24 +1,35 @@
 # CIS-117 Final Project — Numerical Integration Lab
-# Gemini API integration; do not hard-code credentials.
+# Gemini commentary for locally calculated results.
+
+import json
+from gemini_quiz import local_settings, generate_quiz as request_quiz
 
 
-def suggest_integral(topic):
-    """Request a practice integral from Gemini."""
-    # TODO: Validate and parse the response without executing generated code.
-    raise NotImplementedError
+def generate_quiz(topic, difficulty=None, count=5):
+    """Use the existing five-question Gemini quiz implementation."""
+    if count != 5:
+        raise ValueError("The quiz contains exactly five questions.")
+    return request_quiz(topic)
 
 
 def explain_results(experiment):
-    """Request an explanation of locally calculated comparison results."""
-    raise NotImplementedError
-
-
-def generate_quiz(topic, difficulty, count=5):
-    """Request at least five structured questions for the selected topic."""
-    if count < 5:
-        raise ValueError("A full quiz must contain at least five questions.")
-    # TODO: Connect to Gemini and parse a JSON response.
-    # TODO: Validate question schema, options and correct_index.
-    # TODO: Independently verify mathematical keys; reject unverifiable questions.
-    # Never execute model-generated Python code.
-    raise NotImplementedError
+    """Request commentary grounded in the measured numerical results."""
+    key, model = local_settings()
+    if not key:
+        raise ValueError("Configure a local Gemini API key first.")
+    from google import genai
+    prompt = (
+        "Explain these already-computed integration results to a Calculus I student "
+        "in at most 120 words. Use the supplied numerical values, never invent new "
+        "measurements, identify ties and the role of function shape or sample "
+        "alignment, and distinguish Monte Carlo randomness from deterministic error. "
+        "Do not imply a method is always best. Data: " + json.dumps(experiment)
+    )
+    client = genai.Client(api_key=key)
+    try:
+        response = client.models.generate_content(model=model,contents=prompt)
+        if not response.text:
+            raise ValueError("Empty explanation.")
+        return response.text.strip()[:2000]
+    finally:
+        client.close()
