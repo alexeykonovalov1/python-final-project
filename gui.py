@@ -6,6 +6,7 @@ from tkinter import ttk
 from lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
 from lesson_diagrams import draw_lesson, diagram_controls
 from quiz import DEMO_QUESTIONS, grade_quiz
+from ui_widgets import PillButton, SegmentedNav, RoundedCard, RoundedProgress, RoundedSlider, DARK
 
 
 BG = "#f0f5f6"
@@ -37,22 +38,32 @@ class Window:
         ttk.Label(header, text="CIS-117  /  Fall 2026",
                   style="Header.TLabel").pack(side="right")
 
-        self.tabs = ttk.Notebook(self.window, style="App.TNotebook")
-        self.tabs.pack(fill="both", expand=True, padx=28, pady=(16, 24))
+        navigation = ttk.Frame(self.window, style="Page.TFrame")
+        navigation.pack(fill="x", padx=28, pady=(16, 10))
+        self.nav = SegmentedNav(navigation, ["Learn", "Experiment", "Quiz", "History"],
+                                self.show_page, BG)
+        self.nav.pack(anchor="w")
+        self.tabs = ttk.Frame(self.window, style="Page.TFrame")
+        self.tabs.pack(fill="both", expand=True, padx=28, pady=(0, 24))
+        self.tabs.rowconfigure(0, weight=1)
+        self.tabs.columnconfigure(0, weight=1)
         self.learn_tab = ttk.Frame(self.tabs, style="Page.TFrame")
         self.experiment_tab = ttk.Frame(self.tabs, style="Page.TFrame")
         self.quiz_tab = ttk.Frame(self.tabs, style="Page.TFrame")
         self.history_tab = ttk.Frame(self.tabs, style="Page.TFrame")
-        for frame, name in [(self.learn_tab, "Learn"),
-                            (self.experiment_tab, "Experiment"),
-                            (self.quiz_tab, "Quiz"),
-                            (self.history_tab, "History")]:
-            self.tabs.add(frame, text=name)
+        self.pages = [self.learn_tab, self.experiment_tab, self.quiz_tab, self.history_tab]
+        for page in self.pages:
+            page.grid(row=0, column=0, sticky="nsew")
+        self.show_page(0)
 
         self.build_learn_tab()
         self.build_experiment_tab()
         self.build_quiz_tab()
         self.build_history_tab()
+
+    def show_page(self, index):
+        """Raise the selected application page."""
+        self.pages[index].tkraise()
 
     def configure_styles(self):
         """Set the shared colors, fonts and widget styles."""
@@ -115,11 +126,12 @@ class Window:
                   style="Title.TLabel").pack(anchor="w", pady=(4, 8))
         parts = ttk.Frame(self.learn_tab, style="Page.TFrame")
         parts.pack(fill="x", pady=(0, 12))
-        self.techniques_button = ttk.Button(parts, text="Part I: Techniques",
-                    style="Primary.TButton", command=lambda: self.jump_to_part(PART_ONE))
+        self.techniques_button = PillButton(parts, "Part I: Techniques",
+                    lambda: self.jump_to_part(PART_ONE), BG, height=32, fill=DARK)
         self.techniques_button.pack(side="left", padx=(0, 8))
-        self.limitations_button = ttk.Button(parts, text="Part II: Limitations and exceptions",
-                    style="Secondary.TButton", command=lambda: self.jump_to_part(PART_TWO))
+        self.limitations_button = PillButton(parts, "Part II: Limitations and exceptions",
+                    lambda: self.jump_to_part(PART_TWO), BG, height=32, fill=DARK,
+                    selected=False)
         self.limitations_button.pack(side="left")
 
         top = self.make_card(self.learn_tab, padding=(18, 12))
@@ -127,10 +139,17 @@ class Window:
         self.part_heading = ttk.Label(top, style="CardMuted.TLabel")
         self.part_heading.pack(anchor="w")
         self.method = tk.StringVar(value=next(iter(LESSONS)))
-        selector = ttk.Combobox(top, textvariable=self.method, values=list(LESSONS),
-                                state="readonly", width=55)
-        selector.pack(fill="x", pady=(5, 0))
-        selector.bind("<<ComboboxSelected>>", self.show_lesson)
+        self.lesson_selector = PillButton(top, self.method.get()+"   ▾",
+                    self.open_lesson_menu, CARD, width=430, height=36, radius=7,
+                    selected=False, inactive=CARD, outline="#8fa2af")
+        self.lesson_selector.pack(anchor="w", pady=(5, 0))
+        self.lesson_menu = tk.Menu(self.lesson_selector, tearoff=False,
+                                   bg=CARD, fg=INK, activebackground="#dce8f2",
+                                   activeforeground=INK, font=("Segoe UI", 11),
+                                   borderwidth=1, relief="flat")
+        for name in LESSONS:
+            self.lesson_menu.add_command(label=name,
+                         command=lambda name=name: self.select_lesson(name))
 
         content = ttk.Frame(self.learn_tab, style="Page.TFrame")
         content.pack(fill="both", expand=True)
@@ -138,8 +157,9 @@ class Window:
         content.columnconfigure(1, weight=1)
         content.rowconfigure(0, weight=1)
 
-        reading = self.make_card(content, padding=16)
-        reading.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+        reading_card = RoundedCard(content, BG, CARD, padding=16)
+        reading_card.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+        reading = reading_card.content
         ttk.Label(reading, text="Explanation", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 8))
         text_frame = ttk.Frame(reading, style="Card.TFrame")
         text_frame.pack(fill="both", expand=True)
@@ -155,8 +175,9 @@ class Window:
                                        foreground=BLUE, spacing1=9, spacing3=4)
         self.lesson_text.tag_configure("body", spacing3=6)
 
-        diagram = self.make_card(content, padding=14)
-        diagram.grid(row=0, column=1, sticky="nsew")
+        diagram_card = RoundedCard(content, BG, CARD, padding=14)
+        diagram_card.grid(row=0, column=1, sticky="nsew")
+        diagram = diagram_card.content
         ttk.Label(diagram, text="Interactive example", style="CardTitle.TLabel").pack(anchor="w")
         self.lesson_canvas = tk.Canvas(diagram, width=410, height=194, bg=CARD,
                                        highlightthickness=0)
@@ -164,31 +185,41 @@ class Window:
         self.count_label = ttk.Label(diagram, style="CardMuted.TLabel")
         self.count_label.pack(anchor="w")
         self.diagram_count = tk.IntVar(value=2)
-        self.count_slider = tk.Scale(diagram, variable=self.diagram_count,
-                                     orient="horizontal", from_=1, to=40,
-                                     resolution=1, showvalue=True, bg=CARD, fg=INK,
-                                     troughcolor="#dce6ee", activebackground=HOVER,
-                                     highlightthickness=0, relief="flat", bd=0)
+        self.count_slider = RoundedSlider(diagram, CARD, self.diagram_count,
+                                          self.refresh_diagram)
         self.count_slider.pack(fill="x")
         self.diagram_tip = ttk.Label(diagram, style="CardMuted.TLabel",
                                      wraplength=395, justify="left")
         self.diagram_tip.pack(anchor="w", fill="x", pady=(6, 0))
-        self.count_slider.config(command=self.refresh_diagram)
 
         navigation = ttk.Frame(self.learn_tab, style="Page.TFrame")
         navigation.pack(fill="x", pady=(12, 0))
-        self.previous_lesson = ttk.Button(navigation, text="← Previous",
-                            style="Secondary.TButton", command=lambda: self.move_lesson(-1))
+        self.previous_lesson = PillButton(navigation, "← Previous",
+                            lambda: self.move_lesson(-1), BG)
         self.previous_lesson.pack(side="left")
         progress = ttk.Frame(navigation, style="Page.TFrame")
         progress.pack(side="left", expand=True, padx=20)
         self.lesson_progress = ttk.Label(progress, style="Muted.TLabel")
         self.lesson_progress.pack()
-        self.lesson_bar = ttk.Progressbar(progress, maximum=len(LESSONS), length=180)
+        self.lesson_bar = RoundedProgress(progress, BG, len(LESSONS))
         self.lesson_bar.pack(pady=(5, 0))
-        self.next_lesson = ttk.Button(navigation, text="Next →",
-                            style="Primary.TButton", command=lambda: self.move_lesson(1))
+        self.next_lesson = PillButton(navigation, "Next →",
+                            lambda: self.move_lesson(1), BG)
         self.next_lesson.pack(side="right")
+        self.show_lesson()
+
+    def open_lesson_menu(self):
+        """Open the lesson list below the selector."""
+        x = self.lesson_selector.winfo_rootx()
+        y = self.lesson_selector.winfo_rooty()+self.lesson_selector.winfo_height()
+        try:
+            self.lesson_menu.tk_popup(x, y)
+        finally:
+            self.lesson_menu.grab_release()
+
+    def select_lesson(self, name):
+        """Show a lesson chosen from the list."""
+        self.method.set(name)
         self.show_lesson()
 
     def jump_to_part(self, part):
@@ -209,17 +240,13 @@ class Window:
         """Refresh the diagram, lesson text and navigation."""
         lesson = get_lesson(self.method.get())
         self.part_heading.config(text=lesson["part"])
-        self.techniques_button.config(style="Primary.TButton" if lesson["part"] == PART_ONE else "Secondary.TButton")
-        self.limitations_button.config(style="Primary.TButton" if lesson["part"] == PART_TWO else "Secondary.TButton")
+        self.techniques_button.set_selected(lesson["part"] == PART_ONE)
+        self.limitations_button.set_selected(lesson["part"] == PART_TWO)
+        self.lesson_selector.set_text(self.method.get()+"   ▾")
         topic = lesson["plot"]
         minimum, maximum, step, initial, label = diagram_controls(topic)
-        # Disable slider callbacks while switching to a new lesson.
-        self.count_slider.config(command="", state="normal", from_=minimum, to=maximum, resolution=step)
-        self.diagram_count.set(initial)
+        self.count_slider.set_range(minimum, maximum, step, initial, enabled=topic != "curve")
         self.count_label.config(text=label)
-        if topic == "curve":
-            self.count_slider.config(state="disabled")
-        self.count_slider.config(command=self.refresh_diagram)
         self.refresh_diagram()
         self.lesson_text.config(state="normal")
         self.lesson_text.delete("1.0", "end")
@@ -234,9 +261,9 @@ class Window:
         part_index = part_topics.index(self.method.get()) + 1
         self.lesson_progress.config(
             text=f"Part lesson {part_index}/{len(part_topics)} | Overall {index + 1}/{len(LESSONS)}")
-        self.lesson_bar.config(value=index + 1)
-        self.previous_lesson.config(state="disabled" if index == 0 else "normal")
-        self.next_lesson.config(state="disabled" if index == len(LESSONS) - 1 else "normal")
+        self.lesson_bar.set(index + 1)
+        self.previous_lesson.set_enabled(index != 0)
+        self.next_lesson.set_enabled(index != len(LESSONS) - 1)
 
     def refresh_diagram(self, value=None):
         """Update the current diagram and conceptual feedback."""
