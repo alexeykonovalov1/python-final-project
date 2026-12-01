@@ -24,7 +24,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The GUI and quiz use Python's standard library, including Tkinter and the Gemini REST API. Offline practice works without an API key or extra packages. To use Gemini, create a key at https://aistudio.google.com/apikey, copy `.env.example` to `.env`, and put the key after `GEMINI_API_KEY=`. Set `GEMINI_MODEL` if you need a different model (default: gemini-3.8-flash). Do not upload your API key. Gemini responses are checked for structure; generated mathematical answers still require review.
+The GUI uses Tkinter. Offline practice requires no additional packages. Gemini uses the Google Gen AI SDK (`genai.Client` and `client.models.generate_content`), as in Homework 14. Install `requirements.txt`, create a key at https://aistudio.google.com/apikey, and enter it in the masked prompt when you click Generate with Gemini. The key is kept in memory during the session. Optionally use a local `.env` file or environment variable `GEMINI_API_KEY`; set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite`. Never commit API keys. Gemini responses are checked for structure; generated mathematical answers still require review.
 
 ## Tests
 
