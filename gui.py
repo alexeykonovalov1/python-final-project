@@ -6,17 +6,18 @@ from tkinter import ttk
 from lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
 from lesson_diagrams import draw_lesson, diagram_controls
 from quiz import DEMO_QUESTIONS, grade_quiz
-from ui_widgets import PillButton, SegmentedNav, RoundedCard, RoundedProgress, RoundedSlider, DARK
+from ui_widgets import (PillButton, SegmentedNav, RoundedCard, RoundedProgress,
+                        RoundedSlider, RoundedScrollbar, BACKGROUND, SURFACE,
+                        HEADER, TEXT, MUTED, ACCENT, ACCENT_HOVER, DARK,
+                        TRACK, CONTROL, CONTROL_HOVER, BORDER)
 
 
-BG = "#f0f5f6"
-CARD = "#ffffff"
-NAV = "#d0d9e2"
-INK = "#132638"
-MUTED = "#536779"
-BLUE = "#203f62"
-HOVER = "#31577d"
-BORDER = "#d6e0e5"
+BG = BACKGROUND
+CARD = SURFACE
+NAV = HEADER
+INK = TEXT
+BLUE = ACCENT
+HOVER = ACCENT_HOVER
 
 
 class Window:
@@ -95,20 +96,20 @@ class Window:
         style.configure("Primary.TButton", background=BLUE, foreground=CARD,
                         borderwidth=0, padding=(20, 11), font=("Segoe UI", 11, "bold"))
         style.map("Primary.TButton",
-                  background=[("disabled", BORDER), ("pressed", "#17314e"), ("active", HOVER)],
+                  background=[("disabled", BORDER), ("pressed", DARK), ("active", HOVER)],
                   foreground=[("disabled", MUTED), ("!disabled", CARD)])
-        style.configure("Secondary.TButton", background="#e6edf2", foreground=BLUE,
+        style.configure("Secondary.TButton", background=CONTROL, foreground=BLUE,
                         borderwidth=0, padding=(15, 10))
         style.map("Secondary.TButton",
                   background=[("disabled", BG), ("active", NAV)],
                   foreground=[("disabled", MUTED)])
-        style.configure("Answer.TRadiobutton", background="#f4f7f9",
+        style.configure("Answer.TRadiobutton", background="#f1f6fa",
                         foreground=INK, padding=(14, 11), font=("Segoe UI", 12))
         style.map("Answer.TRadiobutton",
-                  background=[("selected", "#dce8f2"), ("active", "#e6edf2")])
+                  background=[("selected", CONTROL_HOVER), ("active", CONTROL)])
         style.configure("App.TNotebook", background=BG, borderwidth=0,
                         tabmargins=(0, 0, 0, 10))
-        style.configure("App.TNotebook.Tab", background="#e1e8ed", foreground=MUTED,
+        style.configure("App.TNotebook.Tab", background=TRACK, foreground=MUTED,
                         padding=(25, 11), font=("Segoe UI", 11, "bold"), borderwidth=0)
         style.map("App.TNotebook.Tab",
                   background=[("selected", BLUE), ("active", NAV)],
@@ -118,7 +119,7 @@ class Window:
         style.map("TCombobox", fieldbackground=[("readonly", CARD)],
                   foreground=[("readonly", INK)])
         style.configure("Horizontal.TProgressbar", background=BLUE,
-                        troughcolor="#e1e8ed", borderwidth=0, thickness=5)
+                        troughcolor=TRACK, borderwidth=0, thickness=5)
 
     def make_card(self, parent, padding=22):
         """Create a white panel with consistent internal spacing."""
@@ -138,17 +139,18 @@ class Window:
                     selected=False)
         self.limitations_button.pack(side="left")
 
-        top = self.make_card(self.learn_tab, padding=(18, 12))
-        top.pack(fill="x", pady=(0, 12))
+        selector_card = RoundedCard(self.learn_tab, BG, CARD, padding=(18, 12))
+        selector_card.pack(fill="x", pady=(0, 12))
+        top = selector_card.content
         self.part_heading = ttk.Label(top, style="CardMuted.TLabel")
         self.part_heading.pack(anchor="w")
         self.method = tk.StringVar(value=next(iter(LESSONS)))
         self.lesson_selector = PillButton(top, self.method.get()+"   ▾",
-                    self.open_lesson_menu, CARD, width=430, height=36, radius=7,
-                    selected=False, inactive=CARD, outline="#8fa2af")
+                    self.open_lesson_menu, CARD, width=430, height=36, radius=18,
+                    selected=False, inactive="#f1f6fa", outline=BORDER)
         self.lesson_selector.pack(anchor="w", pady=(5, 0))
         self.lesson_menu = tk.Menu(self.lesson_selector, tearoff=False,
-                                   bg=CARD, fg=INK, activebackground="#dce8f2",
+                                   bg=CARD, fg=INK, activebackground=CONTROL_HOVER,
                                    activeforeground=INK, font=("Segoe UI", 11),
                                    borderwidth=1, relief="flat")
         for name in LESSONS:
@@ -167,14 +169,14 @@ class Window:
         ttk.Label(reading, text="Explanation", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 8))
         text_frame = ttk.Frame(reading, style="Card.TFrame")
         text_frame.pack(fill="both", expand=True)
-        scrollbar = ttk.Scrollbar(text_frame)
-        scrollbar.pack(side="right", fill="y")
+        scrollbar = RoundedScrollbar(text_frame, CARD)
+        scrollbar.pack(side="right", fill="y", padx=(5, 0))
         self.lesson_text = tk.Text(text_frame, wrap="word", font=("Segoe UI", 11),
                                    bg=CARD, fg=INK, relief="flat", borderwidth=0,
                                    padx=2, pady=2, width=28, height=6,
                                    yscrollcommand=scrollbar.set)
         self.lesson_text.pack(side="left", fill="both", expand=True)
-        scrollbar.config(command=self.lesson_text.yview)
+        scrollbar.command = self.lesson_text.yview
         self.lesson_text.tag_configure("heading", font=("Segoe UI", 12, "bold"),
                                        foreground=BLUE, spacing1=9, spacing3=4)
         self.lesson_text.tag_configure("body", spacing3=6)
@@ -199,7 +201,7 @@ class Window:
         navigation = ttk.Frame(self.learn_tab, style="Page.TFrame")
         navigation.pack(fill="x", pady=(12, 0))
         self.previous_lesson = PillButton(navigation, "← Previous",
-                            lambda: self.move_lesson(-1), BG)
+                            lambda: self.move_lesson(-1), BG, width=150, height=42)
         self.previous_lesson.pack(side="left")
         progress = ttk.Frame(navigation, style="Page.TFrame")
         progress.pack(side="left", expand=True, padx=20)
@@ -208,7 +210,7 @@ class Window:
         self.lesson_bar = RoundedProgress(progress, BG, len(LESSONS))
         self.lesson_bar.pack(pady=(5, 0))
         self.next_lesson = PillButton(navigation, "Next →",
-                            lambda: self.move_lesson(1), BG)
+                            lambda: self.move_lesson(1), BG, width=150, height=42)
         self.next_lesson.pack(side="right")
         self.show_lesson()
 
