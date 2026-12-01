@@ -11,12 +11,14 @@ Due: December 11, 2026, at 11:59 PM.
 ## 2. Quiz and Gemini
 
 - [x] Add a sample question and Python scoring function.
-- [ ] Connect to the Gemini API and process its response.
-- [ ] Generate at least five questions based on the selected lesson topics.
-- [ ] Organize questions and answers using lists and dictionaries.
+- [x] Implement Gemini API request and structured response validation.
+- [ ] Verify a live Gemini request with the local API key.
+- [x] Add a five-question offline quiz for each topic group; implement five-question Gemini generation.
+- [x] Organize questions and answers using lists and dictionaries.
 - [ ] Check generated questions and answer keys.
-- [ ] Let users submit answers and display correct answers and final scores.
-- [ ] Handle API errors and test quiz scoring.
+- [x] Implement quiz navigation, submission, score, and answer review.
+- [x] Handle API errors without freezing the GUI.
+- [ ] Run the scoring and validation tests locally.
 
 ## 3. SQLite
 
@@ -26,7 +28,8 @@ Due: December 11, 2026, at 11:59 PM.
 ## 4. GUI and numerical calculator
 
 - [x] Create Learn, Experiment, Quiz and History tabs.
-- [ ] Connect the full quiz and history to the GUI.
+- [x] Connect the five-question quiz to the GUI.
+- [ ] Connect History to the GUI.
 - [ ] Implement and test the six numerical integration methods.
 - [ ] Connect the calculator to the Experiment tab.
 - [ ] Test the application locally.
