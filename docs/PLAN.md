@@ -22,16 +22,18 @@ Due: December 11, 2026, at 11:59 PM.
 
 ## 3. SQLite
 
-- [ ] Save the selected topic, generated questions and quiz score.
-- [ ] Allow users to review saved questions and results in History.
+- [x] Save the selected topic, generated questions and quiz score.
+- [x] Allow users to review saved questions and results in History.
+- [x] Pass three SQLite persistence tests.
 
 ## 4. GUI and numerical calculator
 
 - [x] Create Learn, Experiment, Quiz and History tabs.
 - [x] Connect the five-question quiz to the GUI.
-- [ ] Connect History to the GUI.
-- [ ] Implement and test the six numerical integration methods.
-- [ ] Connect the calculator to the Experiment tab.
+- [x] Connect History to the GUI.
+- [x] Implement and test the six numerical integration methods (six tests passed).
+- [x] Connect the calculator to the Experiment tab.
+- [x] Add comparison plots, convergence measurements and optional Gemini commentary.
 - [ ] Test the application locally.
 
 ## 5. Documentation and submission
