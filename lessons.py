@@ -1,84 +1,143 @@
 # CIS-117 Final Project — Numerical Integration Lab
-# Conceptual lessons for the later quiz. Examples are fixed teaching cases.
+# Two-part conceptual curriculum for the later quiz.
+
+PART_ONE = "Part I — Integration techniques"
+PART_TWO = "Part II — Limitations and exceptional cases"
 
 LESSONS = {
-    "1. Foundations": {
+    "01. Foundations": {
+        "part": PART_ONE,
         "plot": "curve",
         "sections": [
-            ("What are we approximating?", "A definite integral is the signed area between a curve and the x-axis. Above the axis contributes positively; below contributes negatively."),
-            ("Why numerical integration?", "Some integrals are difficult or impossible to express with elementary antiderivatives. Numerical methods estimate their values from function samples."),
-            ("Accuracy", "Absolute error = |approximation - exact value|. An underestimate is numerically smaller than the exact integral; an overestimate is larger. A small absolute error means a more accurate result."),
-            ("What determines the best method?", "The shape and smoothness of the function, sample locations, and the number of function evaluations all matter. More sophisticated does not always mean more accurate."),
-            ("Example", "For f(x) = x² on [0, 1], the exact integral is 1/3. We will use this same example to compare several methods."),
+            ("What are we approximating?", "A definite integral is signed area. Contributions above the x-axis are positive; contributions below it are negative."),
+            ("Why numerical integration?", "Some integrals have no elementary antiderivative. Numerical methods estimate their values from samples of a function."),
+            ("Accuracy", "Absolute error = |approximation - exact value|. An underestimate is numerically smaller than the exact integral; an overestimate is larger."),
+            ("Our example", "For f(x) = x² on [0, 1], the exact integral is 1/3. We use this same example to learn the six methods."),
         ],
     },
-    "2. Left Riemann sum": {
+    "02. Left Riemann sum": {
+        "part": PART_ONE,
         "plot": "left",
         "sections": [
-            ("How it works", "Divide [a, b] into n equal subintervals of width h = (b - a)/n. Use the left endpoint to choose each rectangle's height. Add the signed rectangle areas."),
-            ("When is it an underestimate?", "For an increasing function, the left endpoint is the smallest function value in each subinterval. The rectangles give an underestimate (strict if the function is strictly increasing)."),
-            ("When is it an overestimate?", "For a decreasing function, the left endpoints are the largest values. The sum overestimates the integral. Constant functions are integrated exactly."),
-            ("Example", "For x² on [0, 1] with n = 2, the sample locations are 0 and 0.5. The sum is 0.125, below the exact 1/3."),
-            ("Limitation", "If a function increases and decreases within the interval, there is no general guarantee about the direction of the error. Individual errors can cancel."),
+            ("How it works", "Divide [a, b] into n equal subintervals of width h = (b - a)/n. Each rectangle uses the height at its left endpoint. Add the signed rectangle areas."),
+            ("Increasing versus decreasing", "For an increasing function the left sum underestimates; for a decreasing function it overestimates. Constant functions are exact."),
+            ("Example", "For x² on [0, 1] with n = 2, sample at 0 and 0.5. The sum is 0.125, below 1/3."),
+            ("Explore", "Increase n. The rectangles become thinner and fit this curve more closely."),
         ],
     },
-    "3. Right Riemann sum": {
+    "03. Right Riemann sum": {
+        "part": PART_ONE,
         "plot": "right",
         "sections": [
-            ("How it works", "Use the right endpoint of each equal subinterval for the rectangle height instead of the left endpoint."),
-            ("Increasing versus decreasing", "For an increasing function, the right sum overestimates the integral. For a decreasing function, it underestimates. For a constant function it is exact."),
-            ("Example", "For x² on [0, 1] with n = 2, use x = 0.5 and x = 1. The right sum is 0.625, above the exact 1/3."),
-            ("Compare with the left sum", "For an increasing function, the left and right sums bracket the exact integral. This does not mean that either endpoint method is always closer than the other."),
+            ("How it works", "Use the right endpoint of each subinterval as the rectangle height."),
+            ("Increasing versus decreasing", "For an increasing function the right sum overestimates; for a decreasing function it underestimates. Constant functions are exact."),
+            ("Example", "For x² on [0, 1] with n = 2, sample at 0.5 and 1. The sum is 0.625, above 1/3."),
+            ("Explore", "Compare this diagram with the left sum. For a monotonic function the two endpoint sums bracket the exact integral."),
         ],
     },
-    "4. Midpoint Riemann sum": {
+    "04. Midpoint Riemann sum": {
+        "part": PART_ONE,
         "plot": "midpoint",
         "sections": [
-            ("How it works", "Use the center of each subinterval for the rectangle height. This often balances the error on opposite sides of the midpoint."),
-            ("Look at curvature", "For a convex (concave-up) function, midpoint rectangles underestimate the integral. For a concave-down function, they overestimate it. This is about curvature, not whether the function increases or decreases."),
-            ("Example", "For x² on [0, 1] with n = 2, use x = 0.25 and x = 0.75. The approximation is 0.3125, below the exact 1/3."),
-            ("Strengths and limits", "Midpoint is exact for linear functions and often more accurate than endpoint sums for smooth curves. If curvature changes sign, a universal under/over rule is unavailable."),
+            ("How it works", "Use the center of each subinterval as its rectangle height. Errors on opposite sides of a midpoint can balance."),
+            ("Look at curvature", "For a convex (concave-up) function, midpoint underestimates. For a concave-down function, midpoint overestimates. Curvature matters rather than increasing or decreasing."),
+            ("Example", "For x² on [0, 1] with n = 2, sample at 0.25 and 0.75. The approximation is 0.3125, below 1/3."),
+            ("Strength", "Midpoint is exact for linear functions and often more accurate than endpoint sums for smooth curves."),
         ],
     },
-    "5. Trapezoidal rule": {
+    "05. Trapezoidal rule": {
+        "part": PART_ONE,
         "plot": "trapezoid",
         "sections": [
-            ("How it works", "Connect adjacent sample points with straight lines. Each signed trapezoid approximates the integral on its subinterval."),
-            ("Look at curvature", "For a convex (concave-up) function, the chord lies above the curve, so the trapezoidal rule overestimates. For a concave-down function, it underestimates."),
-            ("Example", "For x² on [0, 1] with n = 2, the trapezoidal approximation is 0.375, above the exact 1/3."),
-            ("When is it especially useful?", "It is exact for linear functions and piecewise-linear functions when every corner lies on a subdivision boundary. A sharp corner inside a subinterval can still cause error."),
+            ("How it works", "Connect adjacent sample points with straight chords. Each signed trapezoid approximates the integral on its subinterval."),
+            ("Look at curvature", "For a convex function chords lie above the curve, giving an overestimate. For a concave-down function chords lie below it, giving an underestimate."),
+            ("Example", "For x² on [0, 1] with n = 2, the approximation is 0.375, above 1/3."),
+            ("Strength", "Trapezoidal is exact for linear functions. Increasing n generally makes the chords better fit a smooth curve."),
         ],
     },
-    "6. Simpson's rule": {
-        "plot": "simpson",
+    "06. Simpson's rule": {
+        "part": PART_ONE,
+        "plot": "simpson_smooth",
         "sections": [
-            ("How it works", "Instead of rectangles or straight chords, fit a quadratic through three equally spaced sample points. Composite Simpson's rule uses pairs of subintervals, so n must be even."),
-            ("Why is it often accurate?", "For sufficiently smooth functions it can capture curvature well. It integrates polynomials of degree up to three exactly in exact arithmetic. For x² on [0, 1] with n = 2 it gives exactly 1/3."),
-            ("Important limitation: a sharp corner", "Consider f(x) = |x - 0.5| on [0, 1]. It is V-shaped. The function is linear on either side of x = 0.5, but it is not differentiable there."),
-            ("A concrete counterexample", "With n = 2, both methods sample x = 0, 0.5 and 1. Trapezoidal is exact: 1/4. Simpson's fitted quadratic is 2(x - 0.5)², whose integral is 1/6. Simpson's absolute error is 1/12; trapezoidal error is zero."),
-            ("Try the slider", "Compare n = 2, 4 and 6. With n = 4, the corner is a Simpson panel boundary and both methods are exact. With n = 6, a Simpson panel straddles the corner again. More subdivisions do not guarantee a smaller error at every step."),
-            ("Takeaway", "A higher-order method is not always better. When a known corner is a panel boundary, splitting at it can help. Sharp turns do not automatically make Simpson's worse; the location and sampling matter. Simpson's has no general under/over rule based only on increasing/decreasing or concavity."),
+            ("How it works", "Fit a quadratic through three equally spaced sample points. Composite Simpson's rule uses pairs of subintervals, so n must be even."),
+            ("Why it is often accurate", "Quadratic panels capture curvature. Simpson's rule integrates polynomials of degree up to three exactly in exact arithmetic."),
+            ("Example", "For x² on [0, 1], the fitted quadratic matches the actual curve. Even with n = 2, the integral is exactly 1/3."),
+            ("Explore", "Change n. The fitted panels continue to match x² exactly because the function is already quadratic."),
         ],
     },
-    "7. Monte Carlo integration": {
+    "07. Monte Carlo integration": {
+        "part": PART_ONE,
         "plot": "monte",
         "sections": [
-            ("How it works", "Draw independent uniform random x values from [a, b]. Estimate the integral as the interval width multiplied by the average of the sampled function values."),
-            ("Why is it different?", "Unlike the other methods, sample positions are random. Different random samples can give different estimates of the same integral."),
-            ("Example", "For x² on [0, 1], suppose four samples are 0.10, 0.35, 0.70 and 0.90. Their mean function value is 0.358125. The exact integral is 1/3. This particular estimate is too high, but another run could be too low."),
-            ("Strengths and limits", "Monte Carlo is unbiased for integrable functions under uniform sampling, and with finite variance its root-mean-square error decreases like 1/sqrt(n). It is often inefficient for smooth one-dimensional functions but useful in higher-dimensional problems."),
-            ("Takeaway", "Increasing the sample count reduces typical statistical error, not necessarily the error of every individual run. Use repeated trials to assess reliability. The diagram reveals a fixed illustrative sequence, so increasing n does not replace the previous sample points."),
+            ("How it works", "Draw independent uniform random x values from [a, b]. Multiply their average function value by the interval width."),
+            ("Why it is different", "Unlike the other methods, sample locations are random. Different samples can produce different estimates."),
+            ("Example", "For x² on [0, 1], suppose four samples are 0.10, 0.35, 0.70 and 0.90. Their mean function value is 0.358125, above 1/3."),
+            ("Explore", "Reveal more points using the slider. The diagram uses a fixed illustrative sequence; it keeps earlier points in place."),
+            ("Strength", "Monte Carlo is useful in higher-dimensional integration, where regular grids can become expensive."),
         ],
     },
-    "8. Choosing a method": {
+    "08. Endpoint sums: changing direction": {
+        "part": PART_TWO,
+        "plot": "turning",
+        "sections": [
+            ("The limitation", "Left and right sums bracket the integral for monotonic functions. If a curve both rises and falls, neither general direction guarantee applies."),
+            ("Counterexample", "Consider f(x) = 4x(1 - x) on [0, 1]. It increases then decreases. The exact integral is 2/3."),
+            ("Observe the graph", "At n = 2, the left and right sums are both 0.5, below 2/3. The left sum is shown in orange; the right sum has the same total because the endpoint values agree."),
+            ("Takeaway", "Equal endpoint sums do not imply an exact answer. Inspect the function's shape before predicting whether either sum overestimates or underestimates."),
+        ],
+    },
+    "09. Midpoint and trapezoidal: changing curvature": {
+        "part": PART_TWO,
+        "plot": "curvature",
+        "sections": [
+            ("The limitation", "The usual midpoint and trapezoidal under/over rules require consistent convexity or concavity across the interval."),
+            ("Counterexample", "Consider f(x) = 0.5 + 0.4 sin(2πx) on [0, 1]. Its curvature changes sign. The exact integral is 0.5."),
+            ("Observe the graph", "The midpoint rectangles shown can lie above or below the curve. Symmetry makes positive and negative errors cancel. Both midpoint and trapezoidal rules are exact for this particular function on any uniform grid."),
+            ("Takeaway", "Changing curvature removes the universal error-direction guarantee. It does not necessarily cause a large error; cancellation can even give an exact result."),
+        ],
+    },
+    "10. Simpson's rule: sharp corners": {
+        "part": PART_TWO,
         "plot": "simpson",
         "sections": [
-            ("Smooth functions", "For smooth one-dimensional curves, Simpson's is often a strong choice. Midpoint and trapezoidal are simpler alternatives. No method is guaranteed to be most accurate for every function."),
-            ("Monotonic functions", "Left and right sums can bracket the integral if a function is monotonic. This is useful when the direction of the error matters."),
-            ("Linear or piecewise-linear functions", "Trapezoidal is exact on straight segments. If all corners align with subdivision boundaries it can beat Simpson's, as in the V-shaped example."),
-            ("Oscillations, spikes and discontinuities", "Fixed sampling grids can miss narrow peaks or oscillations. Refining the grid or splitting at known trouble spots can help. Random sampling can also miss rare narrow features."),
-            ("Fair comparisons", "Compare methods at the same number of actual function evaluations, not just the same n. Midpoint uses n evaluations, while composite trapezoidal and Simpson use n + 1 when shared endpoints are reused."),
-            ("Convergence", "For sufficiently smooth functions on a fixed interval, typical error bounds are proportional to 1/n for endpoint sums, 1/n² for midpoint and trapezoidal, and 1/n⁴ for Simpson. Monte Carlo RMS error scales like 1/sqrt(n) with finite variance. These bounds are not exact error formulas; non-smooth functions may behave differently."),
+            ("The limitation", "A higher-order method is not always better. Smoothness and alignment of sample locations can matter more than the method's usual convergence rate."),
+            ("Counterexample", "For f(x) = |x - 0.5| on [0, 1], the exact integral is 1/4. The function is linear on each side of a sharp corner."),
+            ("Compare equal sampling", "With n = 2, both methods use x = 0, 0.5 and 1. Trapezoidal is exact. Simpson's quadratic is 2(x - 0.5)², with integral 1/6 and absolute error 1/12."),
+            ("Try n = 2, 4 and 6", "At n = 4 the corner lies on a Simpson panel boundary, so both methods are exact. At n = 6 a panel straddles the corner again. Increasing n does not guarantee a smaller error at every step."),
+            ("Takeaway", "Splitting at a known corner can help. Sharp corners do not automatically make Simpson's worse. Its error direction is not determined by monotonicity or concavity alone."),
+        ],
+    },
+    "11. Fixed grids: missed oscillations": {
+        "part": PART_TWO,
+        "plot": "oscillation",
+        "sections": [
+            ("The limitation", "A fixed sampling grid can completely miss narrow peaks or rapid oscillations, even for a smooth function."),
+            ("Counterexample", "Consider f(x) = sin²(4πx) on [0, 1]. The exact integral is 1/2."),
+            ("Observe the graph", "At n = 4 or 8, all equally spaced endpoint samples are zero. Left, right and trapezoidal rules therefore return zero; Simpson's also returns zero for those even counts. Midpoint also returns zero at n = 4."),
+            ("Try n = 5 or 9", "The endpoint samples no longer all land at zeros. The trapezoidal diagram shows how changing the grid can reveal the oscillations."),
+            ("Takeaway", "A smooth curve is not enough to guarantee accuracy on a coarse grid. Refine or change the sampling grid; split at known trouble spots. Random samples can also miss narrow features."),
+        ],
+    },
+    "12. Monte Carlo: randomness and reliability": {
+        "part": PART_TWO,
+        "plot": "monte",
+        "sections": [
+            ("The limitation", "Monte Carlo has no guaranteed direction of error on a single run. More samples do not guarantee a more accurate individual estimate."),
+            ("Statistical accuracy", "Uniform independent sampling gives an unbiased estimate for integrable functions. With finite variance, root-mean-square error decreases like 1/sqrt(n)."),
+            ("Observe the graph", "The same fixed x² example reveals a growing sequence of sample points. Random samples can cluster or leave gaps. The sequence begins with four chosen teaching points; it is not a statistical experiment."),
+            ("Takeaway", "Use repeated independent trials to assess reliability. Monte Carlo is often inefficient compared with deterministic methods for smooth one-dimensional integrals."),
+        ],
+    },
+    "13. Choosing and comparing methods": {
+        "part": PART_TWO,
+        "plot": "simpson",
+        "sections": [
+            ("Monotonic or curved?", "For monotonic functions use endpoint sums to bracket the integral. Use curvature to predict the direction of midpoint and trapezoidal errors."),
+            ("Smooth or piecewise-linear?", "Simpson's is often strong for sufficiently smooth curves. Trapezoidal is exact for piecewise-linear functions when all corners align with the grid."),
+            ("Hard-to-sample functions", "Oscillations, narrow spikes and discontinuities can defeat coarse grids. Consider refinement or splitting at known trouble spots. Random sampling may help in some settings but can also miss features."),
+            ("Fair comparison", "Compare at the same number of actual function evaluations. With shared endpoints reused, composite trapezoidal and Simpson use n + 1 evaluations; midpoint uses n."),
+            ("Convergence", "Under suitable smoothness assumptions, typical error bounds scale as 1/n for endpoint sums, 1/n² for midpoint and trapezoidal, and 1/n⁴ for Simpson. Monte Carlo RMS error scales as 1/sqrt(n) with finite variance. These are not universal exact errors."),
+            ("Ready for the quiz", "Explain why a method is appropriate, identify the assumptions behind each error rule, and recognize situations in which a different method can outperform it."),
         ],
     },
 }
