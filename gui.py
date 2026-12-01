@@ -4,6 +4,7 @@
 import tkinter as tk
 from tkinter import ttk
 from lessons import LESSONS, get_lesson
+from lesson_diagrams import draw_lesson
 from quiz import DEMO_QUESTIONS, grade_quiz
 
 
@@ -14,7 +15,8 @@ class Window:
         """Create the window and its four modes."""
         self.window = tk.Tk()
         self.window.title("Numerical Integration Lab")
-        self.window.geometry("800x520")
+        self.window.geometry("880x720")
+        self.window.minsize(680, 550)
         ttk.Label(self.window, text="Numerical Integration Lab",
                   font=("Arial", 20, "bold")).pack(pady=16)
 
@@ -36,20 +38,67 @@ class Window:
         self.build_history_tab()
 
     def build_learn_tab(self):
-        """Display introductory lessons for the six methods."""
-        ttk.Label(self.learn_tab, text="Choose an integration method").pack(anchor="w")
+        """Build a scrollable conceptual learning section."""
+        ttk.Label(self.learn_tab, text="Learn how to choose an integration method",
+                  font=("Arial", 14, "bold")).pack(anchor="w")
         self.method = tk.StringVar(value=next(iter(LESSONS)))
         selector = ttk.Combobox(self.learn_tab, textvariable=self.method,
-                                values=list(LESSONS), state="readonly", width=35)
-        selector.pack(anchor="w", pady=10)
-        self.lesson_text = ttk.Label(self.learn_tab, wraplength=680)
-        self.lesson_text.pack(anchor="w", pady=12)
+                                values=list(LESSONS), state="readonly", width=36)
+        selector.pack(anchor="w", pady=8)
         selector.bind("<<ComboboxSelected>>", self.show_lesson)
+
+        self.lesson_canvas = tk.Canvas(self.learn_tab, width=410, height=194,
+                                       background="white", highlightthickness=1,
+                                       highlightbackground="#cbd5e1")
+        self.lesson_canvas.pack(anchor="center", pady=(0, 8))
+
+        reading = ttk.Frame(self.learn_tab)
+        reading.pack(fill="both", expand=True)
+        scrollbar = ttk.Scrollbar(reading)
+        scrollbar.pack(side="right", fill="y")
+        self.lesson_text = tk.Text(reading, wrap="word", font=("Arial", 11),
+                                   padx=12, pady=8, height=8,
+                                   yscrollcommand=scrollbar.set)
+        self.lesson_text.pack(side="left", fill="both", expand=True)
+        scrollbar.config(command=self.lesson_text.yview)
+        self.lesson_text.tag_configure("heading", font=("Arial", 12, "bold"),
+                                       spacing1=10, spacing3=4)
+        self.lesson_text.tag_configure("body", spacing3=6)
+        navigation = ttk.Frame(self.learn_tab)
+        navigation.pack(fill="x", pady=(8, 0))
+        self.previous_lesson = ttk.Button(navigation, text="Previous",
+                                         command=lambda: self.move_lesson(-1))
+        self.previous_lesson.pack(side="left")
+        self.lesson_progress = ttk.Label(navigation)
+        self.lesson_progress.pack(side="left", expand=True)
+        self.next_lesson = ttk.Button(navigation, text="Next",
+                                     command=lambda: self.move_lesson(1))
+        self.next_lesson.pack(side="right")
         self.show_lesson()
 
+    def move_lesson(self, step):
+        """Navigate to the previous or next lesson."""
+        topics = list(LESSONS)
+        index = topics.index(self.method.get()) + step
+        if 0 <= index < len(topics):
+            self.method.set(topics[index])
+            self.show_lesson()
+
     def show_lesson(self, event=None):
-        """Refresh the explanation of the selected method."""
-        self.lesson_text.config(text=get_lesson(self.method.get()))
+        """Refresh the diagram, lesson text and navigation."""
+        lesson = get_lesson(self.method.get())
+        draw_lesson(self.lesson_canvas, lesson["plot"])
+        self.lesson_text.config(state="normal")
+        self.lesson_text.delete("1.0", "end")
+        for title, text in lesson["sections"]:
+            self.lesson_text.insert("end", title + "\n", "heading")
+            self.lesson_text.insert("end", text + "\n\n", "body")
+        self.lesson_text.config(state="disabled")
+        self.lesson_text.yview_moveto(0)
+        index = list(LESSONS).index(self.method.get())
+        self.lesson_progress.config(text=f"Lesson {index + 1} of {len(LESSONS)}")
+        self.previous_lesson.config(state="disabled" if index == 0 else "normal")
+        self.next_lesson.config(state="disabled" if index == len(LESSONS) - 1 else "normal")
 
     def build_experiment_tab(self):
         """Reserve the experiment interface for the numerical algorithms."""
