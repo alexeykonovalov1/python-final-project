@@ -184,14 +184,17 @@ class Window:
         diagram_card = RoundedCard(content, BG, CARD, padding=14)
         diagram_card.grid(row=0, column=1, sticky="nsew")
         diagram = diagram_card.content
-        ttk.Label(diagram, text="Interactive example", style="CardTitle.TLabel").pack(anchor="w")
+        diagram.columnconfigure(0, weight=1)
+        diagram.rowconfigure(1, weight=1)
+        ttk.Label(diagram, text="Interactive example", style="CardTitle.TLabel").grid(
+            row=0, column=0, sticky="w")
         self.lesson_canvas = tk.Canvas(diagram, width=360, height=242, bg=CARD,
                                        highlightthickness=0)
-        self.lesson_canvas.pack(fill="x", pady=(8, 4))
+        self.lesson_canvas.grid(row=1, column=0, sticky="nsew", pady=(8, 4))
         self.lesson_canvas.bind("<Configure>", self.schedule_plot_resize)
         self.plot_resize_job = None
         legend = ttk.Frame(diagram, style="Card.TFrame")
-        legend.pack(fill="x", pady=(0, 12))
+        legend.grid(row=2, column=0, sticky="ew", pady=(0, 12))
         legend.columnconfigure(0, weight=1)
         self.curve_legend = tk.Label(legend, bg=CARD, fg="#2563eb",
                                      font=("Segoe UI", 11, "bold"), anchor="w")
@@ -203,14 +206,14 @@ class Window:
                                  font=("Segoe UI", 11, "bold"))
         self.n_legend.grid(row=0, column=1, rowspan=2, sticky="e", padx=(8, 0))
         self.count_label = ttk.Label(diagram, style="CardMuted.TLabel")
-        self.count_label.pack(anchor="w")
+        self.count_label.grid(row=3, column=0, sticky="w")
         self.diagram_count = tk.IntVar(value=2)
         self.count_slider = RoundedSlider(diagram, CARD, self.diagram_count,
                                           self.refresh_diagram)
-        self.count_slider.pack(fill="x")
+        self.count_slider.grid(row=4, column=0, sticky="ew")
         self.diagram_tip = ttk.Label(diagram, style="CardMuted.TLabel",
                                      wraplength=395, justify="left")
-        self.diagram_tip.pack(anchor="w", fill="x", pady=(6, 0))
+        self.diagram_tip.grid(row=5, column=0, sticky="ew", pady=(6, 0))
 
         navigation = ttk.Frame(self.learn_tab, style="Page.TFrame")
         navigation.pack(fill="x", pady=(12, 0))
