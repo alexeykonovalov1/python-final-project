@@ -4,7 +4,7 @@
 import tkinter as tk
 from tkinter import ttk
 from lessons import LESSONS, get_lesson
-from lesson_diagrams import draw_lesson
+from lesson_diagrams import draw_lesson, diagram_controls
 from quiz import DEMO_QUESTIONS, grade_quiz
 
 
@@ -15,7 +15,7 @@ class Window:
         """Create the window and its four modes."""
         self.window = tk.Tk()
         self.window.title("Numerical Integration Lab")
-        self.window.geometry("880x720")
+        self.window.geometry("880x780")
         self.window.minsize(680, 550)
         ttk.Label(self.window, text="Numerical Integration Lab",
                   font=("Arial", 20, "bold")).pack(pady=16)
@@ -50,7 +50,21 @@ class Window:
         self.lesson_canvas = tk.Canvas(self.learn_tab, width=410, height=194,
                                        background="white", highlightthickness=1,
                                        highlightbackground="#cbd5e1")
-        self.lesson_canvas.pack(anchor="center", pady=(0, 8))
+        self.lesson_canvas.pack(anchor="center", pady=(0, 4))
+
+        controls = ttk.Frame(self.learn_tab)
+        controls.pack(fill="x", pady=(0, 8))
+        self.count_label = ttk.Label(controls)
+        self.count_label.pack(anchor="w")
+        self.diagram_count = tk.IntVar(value=2)
+        self.count_slider = tk.Scale(
+            controls, variable=self.diagram_count, orient="horizontal",
+            from_=1, to=40, resolution=1, showvalue=True
+        )
+        self.count_slider.pack(fill="x")
+        self.diagram_tip = ttk.Label(controls, wraplength=590)
+        self.diagram_tip.pack(anchor="w")
+        self.count_slider.config(command=self.refresh_diagram)
 
         reading = ttk.Frame(self.learn_tab)
         reading.pack(fill="both", expand=True)
@@ -87,7 +101,14 @@ class Window:
     def show_lesson(self, event=None):
         """Refresh the diagram, lesson text and navigation."""
         lesson = get_lesson(self.method.get())
-        draw_lesson(self.lesson_canvas, lesson["plot"])
+        topic = lesson["plot"]
+        minimum, maximum, step, initial, label = diagram_controls(topic)
+        self.count_slider.config(state="normal", from_=minimum, to=maximum, resolution=step)
+        self.diagram_count.set(initial)
+        self.count_label.config(text=label)
+        if topic == "curve":
+            self.count_slider.config(state="disabled")
+        self.refresh_diagram()
         self.lesson_text.config(state="normal")
         self.lesson_text.delete("1.0", "end")
         for title, text in lesson["sections"]:
@@ -99,6 +120,30 @@ class Window:
         self.lesson_progress.config(text=f"Lesson {index + 1} of {len(LESSONS)}")
         self.previous_lesson.config(state="disabled" if index == 0 else "normal")
         self.next_lesson.config(state="disabled" if index == len(LESSONS) - 1 else "normal")
+
+    def refresh_diagram(self, value=None):
+        """Update the current diagram and conceptual feedback."""
+        topic = get_lesson(self.method.get())["plot"]
+        minimum, maximum, step, initial, _ = diagram_controls(topic)
+        n = self.diagram_count.get()
+        if not minimum <= n <= maximum or (n - minimum) % step:
+            n = initial
+        draw_lesson(self.lesson_canvas, topic, n)
+        tips = {
+            "curve": "The function and integration interval stay fixed.",
+            "left": "Increase n: thinner rectangles reduce underestimation for this increasing curve.",
+            "right": "Increase n: thinner rectangles reduce overestimation for this increasing curve.",
+            "midpoint": "Increase n: midpoint rectangles fit this convex curve more closely.",
+            "trapezoid": "Increase n: shorter chords fit this convex curve more closely.",
+            "monte": "Reveal more sample points. Typical statistical error decreases, but any one estimate can get worse.",
+        }
+        if topic == "simpson":
+            tip = ("The corner is a panel boundary. Simpson and trapezoidal are both exact here."
+                   if n % 4 == 0 else
+                   "A Simpson panel straddles the corner. Trapezoidal is exact here, Simpson is not.")
+        else:
+            tip = tips[topic]
+        self.diagram_tip.config(text=tip)
 
     def build_experiment_tab(self):
         """Reserve the experiment interface for the numerical algorithms."""
