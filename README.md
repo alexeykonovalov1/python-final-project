@@ -8,11 +8,11 @@ This Python application teaches numerical integration through interactive lesson
 ## Features
 
 - **Learn:** 13 lessons on Riemann sums, the trapezoidal rule, Simpson's rule, Monte Carlo integration, and their limitations. Interactive diagrams allow users to change the number of subdivisions or samples.
-- **Experiment:** Planned numerical integration calculator for comparing methods.
+- **Experiment:** Compare six numerical integration methods on seven curated functions, predict the most accurate method, inspect absolute errors, timings and evaluation counts, and plot convergence. Optional Gemini commentary explains the calculated results.
 - **Quiz:** Choose all lessons, integration techniques, or limitations. Practice offline with five reviewed conceptual questions, or generate five new questions with Gemini. Python scores the quiz and displays correct answers and explanations.
-- **History:** Planned SQLite storage for lesson topics, quiz questions and scores, with an option to review previous results.
+- **History:** Local SQLite storage for experiments and completed quizzes, including their questions, answers and scores.
 
-The Learn tab and five-question quiz are implemented. Gemini generation is implemented but requires a local API key and a live test. The numerical calculator and SQLite storage are not yet complete.
+All four application modes are implemented. Six numerical integration tests and three SQLite persistence tests passed in a separate Python environment using copies of the committed modules. Full desktop testing and live Gemini verification remain pending.
 
 ## Run the application
 
@@ -32,7 +32,11 @@ The GUI uses Tkinter. Offline practice requires no additional packages. Gemini u
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Numerical integration tests are skipped until the methods are implemented.
+The numerical and database tests cover known integrals, Simpson's corner counterexample, invalid sample counts, reproducible Monte Carlo sampling, function evaluation counts, and SQLite round trips. Run the complete test suite locally before submission.
+
+## Experiment details
+
+The calculator uses curated functions on [0, 1] with known analytical integrals. Enter 1–10,000 subdivisions/samples; odd counts omit Simpson's rule. Monte Carlo uses seed 117 for reproducibility, and convergence plots use RMS errors across 20 seeded trials. Timings are individual measurements, not rigorous benchmarks. Equal subdivision counts do not always mean equal computational cost. Gemini's explanations are optional and never replace Python's numerical results.
 
 ## Demo video
 
