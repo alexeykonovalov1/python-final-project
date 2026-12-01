@@ -2,7 +2,7 @@
 
 **CIS-117 — Python Programming | Fall 2026**
 
-**Status:** Early prototype. Alternative project approval has not been documented here. The four-mode GUI, eight conceptual lessons with interactive diagrams and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
+**Status:** Early prototype. Alternative project approval has not been documented here. The four-mode GUI, 13 conceptual lessons with interactive diagrams and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
 
 ## Objective
 
@@ -21,7 +21,7 @@ Build an interactive desktop learning laboratory for numerical integration. User
 
 | Mode | Purpose | Current status |
 | --- | --- | --- |
-| Learn | Study the six methods, formulas and limitations | Eight conceptual lessons with adjustable subdivision/sample counts and navigation |
+| Learn | Study the six methods, formulas and limitations | 13 conceptual lessons with adjustable subdivision/sample counts and navigation |
 | Experiment | Predict, calculate, compare errors and visualize results | Screen scaffold only |
 | Quiz | Answer questions, receive explanations and scores | One offline demo question; Gemini generation pending |
 | History | Review saved experiments, scores and mistakes | Screen scaffold only |
@@ -30,7 +30,7 @@ The central learning cycle is **predict → experiment → explain**. Gemini wil
 
 ## Learn curriculum
 
-The Learn tab covers foundations, left/right/midpoint sums, trapezoidal and Simpson rules, Monte Carlo, and choosing a method. It emphasizes monotonicity, curvature, sampling, accuracy, and exceptions such as the V-shaped function where trapezoidal is exact but Simpson is not for a particular grid. The future quiz should test the reasoning taught here, rather than mainly arithmetic. Each example function and interval stays fixed. Learners adjust the number of rectangles, trapezoids, Simpson subintervals (even only), or Monte Carlo samples. Diagrams redraw without calculating integrals; written numerical examples refer to the initial count. General numerical algorithms remain unfinished.
+The Learn tab is organized into **Part I — Integration techniques** (seven lessons: foundations plus six methods) and **Part II — Limitations and exceptional cases** (six lessons: changing direction, changing curvature, sharp corners, missed oscillations, Monte Carlo reliability, and method selection). Users may navigate sequentially or jump to either part. It emphasizes monotonicity, curvature, sampling, accuracy, and exceptions such as the V-shaped function where trapezoidal is exact but Simpson is not for a particular grid. The future quiz should test the reasoning taught here, rather than mainly arithmetic. Each lesson's example function and interval stays fixed; different lessons use different examples. Learners adjust the number of rectangles, trapezoids, Simpson subintervals (even only), or Monte Carlo samples. Diagrams redraw without calculating integrals; written numerical examples refer to the initial count. General numerical algorithms remain unfinished.
 
 ## Planned features
 
@@ -47,7 +47,7 @@ The Learn tab covers foundations, left/right/midpoint sums, trapezoidal and Simp
 | --- | --- |
 | `main.py` | Application entry point |
 | `gui.py` | Four-mode Tkinter interface |
-| `lessons.py` | Eight conceptual lessons and fixed worked examples |
+| `lessons.py` | 13 conceptual lessons and fixed worked examples |
 | `lesson_diagrams.py` | Interactive Tkinter diagrams for fixed teaching examples |
 | `quiz.py` | Quiz data and scoring |
 | `tests/test_quiz.py` | Offline grading tests |
@@ -74,7 +74,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The current application opens a four-tab window with eight conceptual lessons and one offline quiz question. Experiment and History are placeholders. Tkinter and SQLite are included with standard Windows Python installations. To confirm Tkinter works, run `py -m tkinter`.
+The current application opens a four-tab window with 13 conceptual lessons and one offline quiz question. Experiment and History are placeholders. Tkinter and SQLite are included with standard Windows Python installations. To confirm Tkinter works, run `py -m tkinter`.
 
 When ready to integrate Gemini, copy `.env.example` to `.env` and add your own Gemini API key there. Never commit API keys or the local database.
 
