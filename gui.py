@@ -3,7 +3,7 @@
 
 import tkinter as tk
 from tkinter import ttk
-from lessons import LESSONS, get_lesson
+from lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
 from lesson_diagrams import draw_lesson, diagram_controls
 from quiz import DEMO_QUESTIONS, grade_quiz
 
@@ -39,11 +39,19 @@ class Window:
 
     def build_learn_tab(self):
         """Build a scrollable conceptual learning section."""
-        ttk.Label(self.learn_tab, text="Learn how to choose an integration method",
+        ttk.Label(self.learn_tab, text="Learn numerical integration",
                   font=("Arial", 14, "bold")).pack(anchor="w")
+        parts = ttk.Frame(self.learn_tab)
+        parts.pack(fill="x", pady=(8, 0))
+        ttk.Button(parts, text="Part I: Techniques",
+                   command=lambda: self.jump_to_part(PART_ONE)).pack(side="left", padx=(0, 8))
+        ttk.Button(parts, text="Part II: Limitations and exceptions",
+                   command=lambda: self.jump_to_part(PART_TWO)).pack(side="left")
+        self.part_heading = ttk.Label(self.learn_tab, font=("Arial", 11, "bold"))
+        self.part_heading.pack(anchor="w", pady=(8, 0))
         self.method = tk.StringVar(value=next(iter(LESSONS)))
         selector = ttk.Combobox(self.learn_tab, textvariable=self.method,
-                                values=list(LESSONS), state="readonly", width=36)
+                                values=list(LESSONS), state="readonly", width=52)
         selector.pack(anchor="w", pady=8)
         selector.bind("<<ComboboxSelected>>", self.show_lesson)
 
@@ -90,6 +98,12 @@ class Window:
         self.next_lesson.pack(side="right")
         self.show_lesson()
 
+    def jump_to_part(self, part):
+        """Open the first lesson of the selected curriculum part."""
+        self.method.set(next(name for name, lesson in LESSONS.items()
+                             if lesson["part"] == part))
+        self.show_lesson()
+
     def move_lesson(self, step):
         """Navigate to the previous or next lesson."""
         topics = list(LESSONS)
@@ -101,6 +115,7 @@ class Window:
     def show_lesson(self, event=None):
         """Refresh the diagram, lesson text and navigation."""
         lesson = get_lesson(self.method.get())
+        self.part_heading.config(text=lesson["part"])
         topic = lesson["plot"]
         minimum, maximum, step, initial, label = diagram_controls(topic)
         self.count_slider.config(state="normal", from_=minimum, to=maximum, resolution=step)
@@ -117,7 +132,11 @@ class Window:
         self.lesson_text.config(state="disabled")
         self.lesson_text.yview_moveto(0)
         index = list(LESSONS).index(self.method.get())
-        self.lesson_progress.config(text=f"Lesson {index + 1} of {len(LESSONS)}")
+        part_topics = [name for name, data in LESSONS.items()
+                       if data["part"] == lesson["part"]]
+        part_index = part_topics.index(self.method.get()) + 1
+        self.lesson_progress.config(
+            text=f"Part lesson {part_index}/{len(part_topics)} | Overall {index + 1}/{len(LESSONS)}")
         self.previous_lesson.config(state="disabled" if index == 0 else "normal")
         self.next_lesson.config(state="disabled" if index == len(LESSONS) - 1 else "normal")
 
@@ -135,6 +154,10 @@ class Window:
             "right": "Increase n: thinner rectangles reduce overestimation for this increasing curve.",
             "midpoint": "Increase n: midpoint rectangles fit this convex curve more closely.",
             "trapezoid": "Increase n: shorter chords fit this convex curve more closely.",
+            "simpson_smooth": "The quadratic panels match x² for every allowed even n.",
+            "turning": "The curve rises and falls. Equal left and right sums need not be exact.",
+            "curvature": "The midpoint errors can cancel when curvature changes sign.",
+            "oscillation": "Try n = 4 or 8, then n = 5: a grid can miss peaks entirely.",
             "monte": "Reveal more sample points. Typical statistical error decreases, but any one estimate can get worse.",
         }
         if topic == "simpson":
