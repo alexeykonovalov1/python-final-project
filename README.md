@@ -9,10 +9,10 @@ This Python application teaches numerical integration through interactive lesson
 
 - **Learn:** 13 lessons on Riemann sums, the trapezoidal rule, Simpson's rule, Monte Carlo integration, and their limitations. Interactive diagrams allow users to change the number of subdivisions or samples.
 - **Experiment:** Planned numerical integration calculator for comparing methods.
-- **Quiz:** Currently has one sample question. The completed quiz will use Gemini to generate at least five questions based on the lessons. Python will calculate the score and display the correct answers.
+- **Quiz:** Choose all lessons, integration techniques, or limitations. Practice offline with five reviewed conceptual questions, or generate five new questions with Gemini. Python scores the quiz and displays correct answers and explanations.
 - **History:** Planned SQLite storage for lesson topics, quiz questions and scores, with an option to review previous results.
 
-The Learn tab and sample quiz are implemented. The full quiz, Gemini API, numerical calculator and SQLite storage are not yet complete.
+The Learn tab and five-question quiz are implemented. Gemini generation is implemented but requires a local API key and a live test. The numerical calculator and SQLite storage are not yet complete.
 
 ## Run the application
 
@@ -24,7 +24,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The GUI uses Tkinter. For Gemini, copy `.env.example` to `.env` and add your own API key when the integration is ready. Do not upload your API key.
+The GUI and quiz use Python's standard library, including Tkinter and the Gemini REST API. Offline practice works without an API key or extra packages. To use Gemini, create a key at https://aistudio.google.com/apikey, copy `.env.example` to `.env`, and put the key after `GEMINI_API_KEY=`. Set `GEMINI_MODEL` if you need a different model (default: gemini-3.8-flash). Do not upload your API key. Gemini responses are checked for structure; generated mathematical answers still require review.
 
 ## Tests
 
