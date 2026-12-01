@@ -31,6 +31,12 @@ A dated record of mathematical derivations, experiments, observations, and open 
 - For the V-shaped teaching case, an even n divisible by four places the corner at a Simpson panel boundary, so both Simpson and trapezoidal are exact. When n = 2 modulo 4, a Simpson panel straddles the corner. This is mathematical reasoning for the fixed teaching case, not an original research result.
 - Diagrams visualize sampling and alignment without calculating general numerical integrals. Future experiments will measure the resulting errors.
 
+## 2026-12-01 — Separate techniques from limitations
+
+- Organized the learning curriculum into seven introductory lessons and six lessons on limitations and exceptional cases.
+- Added established teaching examples of nonmonotonic endpoint sums, curvature cancellation, and missed oscillations. For f(x) = sin²(4πx) on [0,1], the exact integral is 1/2, yet at n = 4 the endpoint samples are zero and midpoint samples are one. The sampling grid can dominate accuracy even for smooth functions.
+- Future research can investigate the relationship between sampling grids, integrand properties, and numerical error. These are teaching examples, not novel findings or completed computational experiments.
+
 ## Entry template
 
 ### YYYY-MM-DD — Topic
