@@ -1,6 +1,6 @@
 # Development roadmap
 
-Alternative topic: instructor approval confirmed by the student on December 1, 2026.
+Initial release: CIS-117 final project. Instructor approval confirmed by the student on December 1, 2026. Course submission deadline: December 11, 2026 at 11:59 PM Pacific.
 
 ## Phase 1 — Mathematics
 
@@ -48,6 +48,17 @@ Alternative topic: instructor approval confirmed by the student on December 1, 2
 - [ ] Record a short demonstration and add it to README.
 - [ ] Confirm the public repository contains no credentials.
 - [ ] Submit the repository link by December 11 at 11:59 PM.
+
+## Optional portfolio polish (after core functionality is complete)
+
+- [ ] Add actual application screenshots and a concise demonstration to the README.
+- [ ] Include reproducible example comparisons showing smooth functions, sharp corners and missed oscillations.
+- [ ] Document mathematical assumptions, known limitations, and the distinction between deterministic error and Monte Carlo uncertainty.
+- [ ] Make installation and offline learning/quiz behavior clear for external users.
+- [ ] Publish a tagged release once the application has been tested.
+- [ ] Consider an appropriate open-source license before inviting reuse.
+
+These are presentation and usability improvements, not prerequisites for course submission. Do not expand the scope before the core application is working.
 
 ## Start here next time
 
