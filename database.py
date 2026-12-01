@@ -1,31 +1,57 @@
 # CIS-117 Final Project — Numerical Integration Lab
-# SQLite experiment storage.
+# Local SQLite storage for experiments and quiz attempts.
 
+import json
 import sqlite3
+from contextlib import closing
 from config import DATABASE_PATH
 
 
 def initialize_database():
-    """Create the experiment storage tables when they do not exist."""
-    raise NotImplementedError
+    """Create the local tables if necessary."""
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
+        connection.execute("""CREATE TABLE IF NOT EXISTS experiments (
+            id INTEGER PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            payload TEXT NOT NULL)""")
+        connection.execute("""CREATE TABLE IF NOT EXISTS quiz_attempts (
+            id INTEGER PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            topic TEXT NOT NULL, difficulty TEXT NOT NULL,
+            questions TEXT NOT NULL, answers TEXT NOT NULL, score INTEGER NOT NULL)""")
 
 
 def save_experiment(experiment):
-    """Save an experiment and its comparison results."""
-    raise NotImplementedError
+    """Save an experiment and return its row id."""
+    initialize_database()
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
+        return connection.execute("INSERT INTO experiments(payload) VALUES (?)",
+                                  (json.dumps(experiment, allow_nan=False),)).lastrowid
 
 
 def load_experiments():
-    """Return saved experiments for the history screen."""
-    raise NotImplementedError
+    """Return experiments newest first."""
+    initialize_database()
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+        return [dict(json.loads(payload), id=row_id, created_at=created)
+                for row_id, created, payload in connection.execute(
+                    "SELECT id, created_at, payload FROM experiments ORDER BY id DESC")]
 
 
 def save_quiz_attempt(topic, difficulty, questions, answers, score):
-    """Save a completed quiz and its individual answers."""
-    # TODO: Store question text, options, verified keys, explanations and score.
-    raise NotImplementedError
+    """Save questions, selected answers and score as one completed attempt."""
+    initialize_database()
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
+        return connection.execute(
+            "INSERT INTO quiz_attempts(topic,difficulty,questions,answers,score) VALUES (?,?,?,?,?)",
+            (topic, difficulty, json.dumps(questions), json.dumps(answers), score)).lastrowid
 
 
 def load_quiz_attempts():
-    """Return saved quiz attempts and answers for the history screen."""
-    raise NotImplementedError
+    """Return completed quiz attempts newest first, with decoded answers."""
+    initialize_database()
+    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+        return [{"id": row[0], "created_at": row[1], "topic": row[2],
+                 "difficulty": row[3], "questions": json.loads(row[4]),
+                 "answers": json.loads(row[5]), "score": row[6]}
+                for row in connection.execute(
+                    "SELECT id,created_at,topic,difficulty,questions,answers,score "
+                    "FROM quiz_attempts ORDER BY id DESC")]
