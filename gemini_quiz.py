@@ -1,12 +1,9 @@
 # CIS-117 Final Project — Numerical Integration Lab
-# Gemini quiz generation through the REST API; no extra package is required.
+# Gemini quiz generation using the same Google Gen AI SDK as Homework 14.
 
 import json
 import os
-import re
 from pathlib import Path
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError, URLError
 
 from lessons import LESSONS
 from quiz import selected_topics, validate_questions
@@ -23,17 +20,20 @@ def local_settings():
                 settings[name.strip()] = value.strip().strip('"').strip("'")
     key = os.environ.get("GEMINI_API_KEY") or settings.get("GEMINI_API_KEY", "")
     model = (os.environ.get("GEMINI_MODEL") or settings.get("GEMINI_MODEL")
-             or "gemini-3.8-flash")
+             or "gemini-3.5-flash-lite")
     return key, model
 
 
-def generate_quiz(scope):
-    """Ask Gemini for five conceptual questions based only on selected lessons."""
+def generate_quiz(scope, api_key=None):
+    """Generate five lesson-based questions using the Google Gen AI SDK."""
     key, model = local_settings()
+    key = api_key or key
     if not key:
-        raise ValueError("Add GEMINI_API_KEY to your local .env file first.")
-    if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
-        raise ValueError("Invalid GEMINI_MODEL setting.")
+        raise ValueError("Enter your Gemini API key first.")
+    try:
+        from google import genai
+    except ImportError:
+        raise ValueError("Install google-genai with pip before using Gemini.") from None
     topics = selected_topics(scope)
     material = "\n\n".join(name + "\n" + "\n".join(
         title + ": " + content for title, content in LESSONS[name]["sections"])
@@ -57,25 +57,23 @@ def generate_quiz(scope):
             "correct_index": {"type": "integer", "minimum": 0, "maximum": 3},
             "explanation": {"type": "string"}},
         "required": ["topic", "question", "options", "correct_index", "explanation"]}}
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json",
-                                 "responseJsonSchema": schema}}
-    request = Request(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + model
-        + ":generateContent", data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": key},
-        method="POST")
+    # Same client and generate_content call as the Colab lab.
     try:
-        with urlopen(request, timeout=45) as response:
-            result = json.load(response)
-    except HTTPError as error:
-        raise ValueError(f"Gemini returned HTTP {error.code}. Check key, model and quota.") from None
-    except (URLError, TimeoutError):
-        raise ValueError("Could not reach Gemini. Check your connection and try again.") from None
+        client = genai.Client(api_key=key)
+        try:
+            response = client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config={"response_mime_type": "application/json",
+                        "response_json_schema": schema},
+            )
+        finally:
+            client.close()
+    except Exception:
+        # Do not display raw API errors that might include credentials.
+        raise ValueError("Gemini request failed. Check your API key, model, quota and connection.") from None
     try:
-        parts = result["candidates"][0]["content"]["parts"]
-        text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
-        questions = json.loads(text)
-    except (KeyError, IndexError, TypeError, ValueError):
+        questions = json.loads(response.text)
+    except (TypeError, ValueError):
         raise ValueError("Gemini did not return usable questions. Try again.") from None
     return validate_questions(questions, topics)
