@@ -37,6 +37,11 @@ A dated record of mathematical derivations, experiments, observations, and open 
 - Added established teaching examples of nonmonotonic endpoint sums, curvature cancellation, and missed oscillations. For f(x) = sin²(4πx) on [0,1], the exact integral is 1/2, yet at n = 4 the endpoint samples are zero and midpoint samples are one. The sampling grid can dominate accuracy even for smooth functions.
 - Future research can investigate the relationship between sampling grids, integrand properties, and numerical error. These are teaching examples, not novel findings or completed computational experiments.
 
+## 2026-12-01 — Coursework approval
+
+- The student confirmed instructor approval of the alternative Python final project.
+- This approval covers the Python coursework; separate Math Honors mentorship and program approval remain pending.
+
 ## Entry template
 
 ### YYYY-MM-DD — Topic
