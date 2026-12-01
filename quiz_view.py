@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import ttk, simpledialog
 
 from quiz import offline_quiz, grade_quiz
+from database import save_quiz_attempt
 from gemini_quiz import generate_quiz, local_settings
 from ui_widgets import (PillButton, RoundedCard, RoundedProgress,
                         BACKGROUND, SURFACE, TEXT, MUTED, ACCENT,
@@ -234,6 +235,15 @@ class QuizView:
                 self.index += 1
                 self.render_question()
         elif not self.reviewing and all(a >= 0 for a in self.answers):
+            score, _ = grade_quiz(self.questions, self.answers)
+            saved = True
+            try:
+                save_quiz_attempt(self.attempt_scope, self.source, self.questions,
+                                  self.answers, score)
+            except Exception:
+                saved = False
             self.reviewing = True
             self.index = 0
             self.render_question()
+            if not saved:
+                self.status.config(text=self.status.cget("text") + " · Could not save result.")
