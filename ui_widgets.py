@@ -115,9 +115,10 @@ class PillButton(tk.Canvas):
 
     def __init__(self, parent, text, command, bg, width=None, height=42,
                  selected=True, radius=None, fill=ACCENT, inactive=CONTROL,
-                 outline="", font_size=11):
+                 outline="", font_size=11, wrap_text=False):
         """Set up a button and its visual states."""
         self.label = text
+        self.wrap_text = wrap_text
         self.action = command
         self.selected = selected
         self.enabled = True
@@ -157,7 +158,8 @@ class PillButton(tk.Canvas):
         rounded(self, 1, 1, w-1, h-1, self.radius,
                 fill=color, outline=border, width=1)
         self.create_text(w/2, h/2, text=self.label, font=self.label_font,
-                         fill="white" if self.selected and self.enabled else TEXT)
+                         fill="white" if self.selected and self.enabled else TEXT,
+                         width=max(1, w-28) if self.wrap_text else 0)
 
     def set_hover(self, hover):
         """Update the hover state."""
