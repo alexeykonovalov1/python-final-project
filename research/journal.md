@@ -18,6 +18,13 @@ A dated record of mathematical derivations, experiments, observations, and open 
 - The educational application is coursework infrastructure; future Honors work will investigate mathematical properties, error and convergence.
 - No numerical integration methods or original research findings were completed in this design update.
 
+## 2026-12-01 — Conceptual learning and a classical counterexample
+
+- Added conceptual teaching material on monotonicity, curvature, method selection and sampling limitations.
+- Illustrative case (established quadrature mathematics, not an original research finding): for f(x) = |x - 0.5| on [0,1] with two subintervals, the exact integral and trapezoidal approximation are both 1/4, while Simpson's rule gives 1/6. Both methods use the same three sample locations.
+- Motivation for later research: investigate when alignment of corners with sampling panels changes error and method rankings.
+- The example is an analytical teaching case; no general integration algorithms or computational experiments have been implemented.
+
 ## Entry template
 
 ### YYYY-MM-DD — Topic
