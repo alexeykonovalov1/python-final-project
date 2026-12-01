@@ -1,6 +1,11 @@
 # CIS-117 Final Project — Numerical Integration Lab
 # Rounded Tkinter controls used by the desktop interface.
 
+import base64
+import math
+import struct
+import zlib
+from functools import lru_cache
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont
@@ -12,13 +17,88 @@ DARK = "#143e59"
 TEXT = "#132638"
 
 
+def _png_chunk(kind, data):
+    """Encode a PNG chunk with its length and checksum."""
+    return (struct.pack(">I", len(data)) + kind + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
+
+
+def _coverage(x, y, width, height, radius):
+    """Estimate pixel coverage from the signed distance to a rounded edge."""
+    dx = abs(x - width / 2) - (width / 2 - radius)
+    dy = abs(y - height / 2) - (height / 2 - radius)
+    distance = (math.hypot(max(dx, 0), max(dy, 0))
+                + min(max(dx, dy), 0) - radius)
+    return max(0.0, min(1.0, 0.5 - distance))
+
+
+@lru_cache(maxsize=64)
+def _rounded_png(width, height, radius, fill, outline, border):
+    """Create a transparent PNG with antialiased corners and optional outline."""
+    radius = max(0, min(radius, width / 2, height / 2))
+    border = max(0, min(border, width / 2, height / 2)) if outline else 0
+    inner_radius = max(0, radius - border)
+
+    def pixel(x, y):
+        """Blend the fill and border according to their subpixel coverage."""
+        outer = _coverage(x, y, width, height, radius)
+        if outer <= 0:
+            return b"\x00\x00\x00\x00"
+        if border:
+            inner = min(outer, _coverage(x-border, y-border,
+                        width-2*border, height-2*border, inner_radius))
+            colors = tuple(round((f*inner + o*(outer-inner))/outer)
+                           for f, o in zip(fill, outline))
+        else:
+            colors = fill
+        return bytes((*colors, round(255*outer)))
+
+    # The rounded shape is symmetric; build each edge once and repeat
+    # the flat center of each row instead of processing every pixel.
+    edge = min(width // 2, math.ceil(radius + border) + 2)
+    rows = []
+    middle = None
+    for y in range((height + 1) // 2):
+        if y >= math.ceil(radius + border) + 1 and middle is not None:
+            rows.append(middle)
+            continue
+        left = [pixel(x + 0.5, y + 0.5) for x in range(edge)]
+        center = pixel(width / 2, y + 0.5) * (width - 2*edge)
+        row = b"\x00" + b"".join(left) + center + b"".join(reversed(left))
+        if y >= math.ceil(radius + border) + 1:
+            middle = row
+        rows.append(row)
+    rows += rows[:height // 2][::-1]
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + _png_chunk(b"IHDR", header)
+            + _png_chunk(b"IDAT", zlib.compress(b"".join(rows)))
+            + _png_chunk(b"IEND", b""))
+
+
+def clear_rounded(canvas):
+    """Clear the canvas and release images from the previous drawing."""
+    canvas.delete("all")
+    canvas._rounded_images = []
+
+
 def rounded(canvas, x0, y0, x1, y1, radius, **options):
-    """Draw a rounded rectangle on a Tkinter canvas."""
-    r = max(0, min(radius, (x1 - x0) / 2, (y1 - y0) / 2))
-    points = (x0+r, y0, x1-r, y0, x1, y0, x1, y0+r,
-              x1, y1-r, x1, y1, x1-r, y1, x0+r, y1,
-              x0, y1, x0, y1-r, x0, y0+r, x0, y0)
-    return canvas.create_polygon(points, smooth=True, splinesteps=24, **options)
+    """Draw a smooth rounded shape using an alpha-blended PNG."""
+    x0, y0, x1, y1 = map(round, (x0, y0, x1, y1))
+    width, height = x1-x0, y1-y0
+    if width <= 0 or height <= 0:
+        return
+    fill = tuple(value // 257 for value in canvas.winfo_rgb(options["fill"]))
+    outline = options.get("outline")
+    outline = (tuple(value // 257 for value in canvas.winfo_rgb(outline))
+               if outline else None)
+    data = _rounded_png(width, height, radius, fill, outline,
+                        options.get("width", 1))
+    image = tk.PhotoImage(master=canvas, data=base64.b64encode(data).decode("ascii"),
+                          format="png")
+    if not hasattr(canvas, "_rounded_images"):
+        canvas._rounded_images = []
+    canvas._rounded_images.append(image)
+    return canvas.create_image(x0, y0, image=image, anchor="nw")
 
 
 class PillButton(tk.Canvas):
@@ -55,7 +135,7 @@ class PillButton(tk.Canvas):
 
     def redraw(self, event=None):
         """Paint the button using its current state."""
-        self.delete("all")
+        clear_rounded(self)
         w, h = self.winfo_width(), self.winfo_height()
         if w < 3 or h < 3:
             return
@@ -133,7 +213,7 @@ class SegmentedNav(tk.Canvas):
 
     def redraw(self, event=None):
         """Draw the gray track and selected blue pill."""
-        self.delete("all")
+        clear_rounded(self)
         h = self.winfo_height()
         w = sum(self.widths)
         if h < 3:
@@ -182,7 +262,7 @@ class RoundedCard(tk.Frame):
 
     def redraw(self, event=None):
         """Resize the rounded background with the panel."""
-        self.surface.delete("all")
+        clear_rounded(self.surface)
         w, h = self.surface.winfo_width(), self.surface.winfo_height()
         if w > 2 and h > 2:
             rounded(self.surface, 0, 0, w, h, 16, fill=self.color, outline="")
@@ -206,7 +286,7 @@ class RoundedProgress(tk.Canvas):
 
     def redraw(self, event=None):
         """Draw the track and proportional fill."""
-        self.delete("all")
+        clear_rounded(self)
         w, h = self.winfo_width(), self.winfo_height()
         if w < 2 or h < 2:
             return
@@ -245,7 +325,7 @@ class RoundedSlider(tk.Canvas):
 
     def redraw(self, event=None):
         """Paint the track, value label and handle."""
-        self.delete("all")
+        clear_rounded(self)
         w = self.winfo_width()
         if w < 26:
             return
@@ -256,9 +336,9 @@ class RoundedSlider(tk.Canvas):
         rounded(self, start, y-4, end, y+4, 4, fill=TRACK, outline="")
         if x > start:
             rounded(self, start, y-4, x, y+4, 4, fill=ACCENT, outline="")
-        self.create_oval(x-8, y-8, x+8, y+8,
-                         fill="white" if self.enabled else "#e7edf0",
-                         outline=DARK if self.focus_get() == self else "#a7b9c6", width=1)
+        rounded(self, x-8, y-8, x+8, y+8, 8,
+                fill="white" if self.enabled else "#e7edf0",
+                outline=DARK if self.focus_get() == self else "#a7b9c6", width=1)
         self.create_text(max(14, min(w-14, x)), 10, text=str(self.variable.get()),
                          font=("Segoe UI", 10), fill=TEXT)
 
