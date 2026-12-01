@@ -1,0 +1,183 @@
+# CIS-117 Final Project — Numerical Integration Lab
+# Numerical calculator, predictions, convergence graphs and saved results.
+
+import tkinter as tk
+from tkinter import ttk
+import queue
+import threading
+from experiments import EXAMPLES, METHODS, compare_methods, convergence_study
+from visualization import plot_approximations, plot_convergence, COLORS
+from database import save_experiment
+from gemini import explain_results
+from ui_widgets import PillButton, RoundedCard, BACKGROUND, SURFACE, TEXT
+
+
+class ExperimentView:
+    """Compare six methods on curated functions with known exact integrals."""
+
+    def __init__(self, parent):
+        """Build the calculator using the application's existing style."""
+        self.parent = parent
+        self.experiment = None
+        self.convergence = None
+        self.ai_results = queue.Queue()
+        self.ai_busy = False
+        ttk.Label(parent, text="Experiment", style="Title.TLabel").pack(anchor="w", pady=(4,8))
+        setup = RoundedCard(parent, BACKGROUND, SURFACE, padding=(18,12))
+        setup.pack(fill="x", pady=(0,10))
+        controls = setup.content
+        self.function = tk.StringVar(value=next(iter(EXAMPLES)))
+        self.n = tk.StringVar(value="8")
+        self.prediction = tk.StringVar(value="No prediction")
+        for i, (label, var, values, width) in enumerate((
+            ("Function on [0, 1]",self.function,list(EXAMPLES),18),
+            ("Subintervals / samples",self.n,None,10),
+            ("Predict most accurate",self.prediction,["No prediction",*METHODS],19))):
+            ttk.Label(controls,text=label,style="CardMuted.TLabel").grid(row=0,column=i,sticky="w",padx=(0,12))
+            widget = (ttk.Combobox(controls,textvariable=var,values=values,state="readonly",width=width)
+                      if values else ttk.Entry(controls,textvariable=var,width=width))
+            widget.grid(row=1,column=i,sticky="ew",padx=(0,12),pady=5)
+        PillButton(controls,"Compare methods",self.calculate,SURFACE,height=38).grid(row=1,column=3,pady=5)
+        controls.columnconfigure(2,weight=1)
+        self.status = ttk.Label(controls,style="CardMuted.TLabel",wraplength=850)
+        self.status.grid(row=2,column=0,columnspan=4,sticky="w")
+        body = ttk.Frame(parent,style="Page.TFrame")
+        body.pack(fill="both",expand=True)
+        body.columnconfigure(0,weight=3)
+        body.columnconfigure(1,weight=2)
+        body.rowconfigure(0,weight=1)
+        results = RoundedCard(body,BACKGROUND,SURFACE,padding=14)
+        results.grid(row=0,column=0,sticky="nsew",padx=(0,10))
+        ttk.Label(results.content,text="Comparison",style="CardTitle.TLabel").pack(anchor="w")
+        self.exact = ttk.Label(results.content,style="CardMuted.TLabel")
+        self.exact.pack(anchor="w",pady=(3,8))
+        cols = ("method","value","error","evals","time")
+        self.table = ttk.Treeview(results.content,columns=cols,show="headings",height=6)
+        for col,label,width in zip(cols,("Method","Estimate","Abs. error","Evals","µs"),(100,85,85,50,65)):
+            self.table.heading(col,text=label)
+            self.table.column(col,width=width,minwidth=40,anchor="w" if col=="method" else "e")
+        self.table.pack(fill="x")
+        self.summary = ttk.Label(results.content,style="Card.TLabel",wraplength=420,justify="left")
+        self.summary.pack(fill="x",pady=(10,6))
+        self.ai_button = PillButton(results.content,"Explain with Gemini",self.request_explanation,SURFACE,
+                                    height=32,selected=False)
+        self.ai_button.pack(anchor="w")
+        self.ai_button.set_enabled(False)
+        self.explanation = tk.Text(results.content,wrap="word",height=4,width=20,bg=SURFACE,fg=TEXT,
+                                   relief="flat",font=("Segoe UI",10))
+        self.explanation.pack(fill="both",expand=True,pady=(6,0))
+        self.explanation.config(state="disabled")
+
+        graphs = RoundedCard(body,BACKGROUND,SURFACE,padding=14)
+        graphs.grid(row=0,column=1,sticky="nsew")
+        ttk.Label(graphs.content,text="Numerical results",style="CardTitle.TLabel").pack(anchor="w")
+        self.canvas = tk.Canvas(graphs.content,bg=SURFACE,highlightthickness=0,width=300,height=180)
+        self.canvas.pack(fill="both",expand=True)
+        self.canvas.bind("<Configure>",lambda event:self.redraw())
+        self.plot_button = PillButton(graphs.content,"Show convergence",self.toggle_plot,SURFACE,
+                                      height=32,selected=False)
+        self.plot_button.pack(anchor="w",pady=5)
+        self.plot_button.set_enabled(False)
+        self.legend = ttk.Label(graphs.content,text="Dashed line = exact integral",style="CardMuted.TLabel",
+                                wraplength=300)
+        self.legend.pack(anchor="w")
+        self.show_convergence = False
+
+    def calculate(self):
+        """Calculate and save one comparison, including the prediction."""
+        if self.ai_busy:
+            return
+        try:
+            n = int(self.n.get())
+            if not 1 <= n <= 10000:
+                raise ValueError("Enter an integer from 1 to 10000.")
+            name = self.function.get()
+            f, exact = EXAMPLES[name]
+            rows = compare_methods(f,0,1,n,exact,seed=117)
+            self.experiment = {"function":name,"a":0,"b":1,"n":n,"seed":117,
+                               "exact":exact,"prediction":self.prediction.get(),"results":rows}
+        except (ValueError,KeyError,ArithmeticError):
+            self.status.config(text="Choose a listed function and an integer n from 1 to 10000.")
+            return
+        self.table.delete(*self.table.get_children())
+        for row in rows:
+            self.table.insert("", "end", values=(row["method"],f'{row["approximation"]:.7g}',
+                f'{row["error"]:.3g}',row["evaluations"],f'{row["seconds"]*1e6:.1f}'))
+        best = min(r["error"] for r in rows)
+        winners = [r["method"] for r in rows if abs(r["error"]-best)<=1e-12]
+        self.exact.config(text=f"Exact integral: {exact:.10g}   |   n = {n}")
+        prediction = self.prediction.get()
+        feedback = "" if prediction=="No prediction" else (
+            " Your prediction matched." if prediction in winners else " Your prediction did not match.")
+        self.summary.config(text="Smallest absolute error: "+", ".join(winners)+"."+feedback)
+        note = "Simpson skipped because n is odd. " if n%2 else ""
+        try:
+            save_experiment(self.experiment)
+            note += "Saved to History."
+        except Exception:
+            note += "Could not save to local database."
+        self.status.config(text=note+" Monte Carlo seed = 117; equal n is not always equal evaluation cost.")
+        self.convergence = None
+        self.show_convergence = False
+        self.plot_button.set_text("Show convergence")
+        self.plot_button.set_enabled(True)
+        self.ai_button.set_enabled(True)
+        self.set_explanation("")
+        self.redraw()
+
+    def redraw(self):
+        """Redraw the selected plot after resizing."""
+        if not self.experiment:
+            return
+        if self.show_convergence and self.convergence:
+            plot_convergence(self.canvas,self.convergence)
+            self.legend.config(text=" | ".join(COLORS)+"\nMonte Carlo: RMS error over 20 seeds; other methods: absolute error.")
+        else:
+            plot_approximations(self.canvas,self.experiment)
+            self.legend.config(text="Dashed line = exact integral")
+
+    def toggle_plot(self):
+        """Switch between approximation and convergence views."""
+        if not self.experiment:
+            return
+        self.show_convergence = not self.show_convergence
+        if self.show_convergence and self.convergence is None:
+            f, exact = EXAMPLES[self.experiment["function"]]
+            self.convergence = convergence_study(f,0,1,[2,4,8,16,32,64,128,256],exact)
+        self.plot_button.set_text("Show approximations" if self.show_convergence else "Show convergence")
+        self.redraw()
+
+    def set_explanation(self,text):
+        """Update the read-only explanation field."""
+        self.explanation.config(state="normal")
+        self.explanation.delete("1.0","end")
+        self.explanation.insert("end",text)
+        self.explanation.config(state="disabled")
+
+    def request_explanation(self):
+        """Request optional AI commentary without blocking Tkinter."""
+        if self.ai_busy or not self.experiment:
+            return
+        self.ai_busy = True
+        self.ai_button.set_enabled(False)
+        self.set_explanation("Requesting an explanation of the calculated results…")
+        threading.Thread(target=self.fetch_explanation,args=(self.experiment,),daemon=True).start()
+        self.parent.after(100,self.poll_explanation)
+
+    def fetch_explanation(self,experiment):
+        """Run the network request in a worker thread."""
+        try:
+            self.ai_results.put(explain_results(experiment))
+        except Exception:
+            self.ai_results.put("Gemini unavailable. Check the local API key, model or connection. Numerical results are unchanged.")
+
+    def poll_explanation(self):
+        """Return the AI response to the GUI thread."""
+        try:
+            result = self.ai_results.get_nowait()
+        except queue.Empty:
+            self.parent.after(100,self.poll_explanation)
+            return
+        self.ai_busy = False
+        self.ai_button.set_enabled(True)
+        self.set_explanation("AI commentary (check against results): "+result)
