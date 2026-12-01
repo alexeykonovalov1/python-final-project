@@ -1,35 +1,54 @@
 # CIS-117 Final Project — Numerical Integration Lab
-# Test scaffold. Enable each test when implementing its method.
+# Test each numerical method with known results.
 
 import unittest
+from integration import *
+from experiments import compare_methods, convergence_study
 
 
 class TestIntegration(unittest.TestCase):
-    """Planned correctness tests for the numerical methods."""
+    """Check numerical correctness, validation and reproducibility."""
 
-    @unittest.skip("Left Riemann sum not implemented")
-    def test_left_riemann(self):
-        """Compare a known integral with its left endpoint approximation."""
+    def test_endpoint_and_midpoint(self):
+        """Use the worked example from Learn."""
+        f = lambda x: x*x
+        self.assertAlmostEqual(left_riemann(f,0,1,2), .125)
+        self.assertAlmostEqual(right_riemann(f,0,1,2), .625)
+        self.assertAlmostEqual(midpoint_riemann(f,0,1,2), .3125)
+        self.assertAlmostEqual(trapezoidal(f,0,1,2), .375)
 
-    @unittest.skip("Right Riemann sum not implemented")
-    def test_right_riemann(self):
-        """Compare a known integral with its right endpoint approximation."""
-
-    @unittest.skip("Midpoint Riemann sum not implemented")
-    def test_midpoint_riemann(self):
-        """Check accuracy on a smooth integrand."""
-
-    @unittest.skip("Trapezoidal rule not implemented")
-    def test_trapezoidal(self):
-        """Check exactness for a linear function."""
-
-    @unittest.skip("Simpson's rule not implemented")
     def test_simpson(self):
-        """Check cubic exactness and rejection of odd subdivision counts."""
+        """Verify cubic exactness and the corner counterexample."""
+        self.assertAlmostEqual(simpson(lambda x:x**3,0,1,2), .25)
+        self.assertAlmostEqual(simpson(lambda x:abs(x-.5),0,1,2), 1/6)
+        self.assertAlmostEqual(simpson(lambda x:abs(x-.5),0,1,4), .25)
+        self.assertAlmostEqual(trapezoidal(lambda x:abs(x-.5),0,1,2), .25)
 
-    @unittest.skip("Monte Carlo integration not implemented")
+    def test_invalid_counts(self):
+        """Reject odd Simpson counts and nonpositive counts."""
+        for method in (left_riemann,right_riemann,midpoint_riemann,trapezoidal,simpson,monte_carlo):
+            with self.assertRaises(ValueError):
+                method(lambda x:x,0,1,0)
+        with self.assertRaises(ValueError):
+            simpson(lambda x:x,0,1,3)
+
+    def test_constant_and_reversed_bounds(self):
+        """All methods integrate a constant and preserve orientation."""
+        for method in (left_riemann,right_riemann,midpoint_riemann,trapezoidal,simpson,monte_carlo):
+            self.assertAlmostEqual(method(lambda x:3,2,0,10),-6)
+            self.assertAlmostEqual(method(lambda x:3,1,1,10),0)
+
     def test_monte_carlo(self):
-        """Check reproducibility with a fixed random seed."""
+        """Check deterministic seeding and reasonable accuracy."""
+        a = monte_carlo(lambda x:x*x,0,1,10000,seed=17)
+        self.assertEqual(a,monte_carlo(lambda x:x*x,0,1,10000,seed=17))
+        self.assertLess(abs(a-1/3),.02)
+
+    def test_comparison(self):
+        """Verify actual function evaluation counts."""
+        rows = compare_methods(lambda x:x*x,0,1,4,1/3,seed=1)
+        self.assertEqual([r["evaluations"] for r in rows],[4,4,4,5,5,4])
+        self.assertEqual(len(convergence_study(lambda x:x*x,0,1,[2,4],1/3)),12)
 
 
 if __name__ == "__main__":
