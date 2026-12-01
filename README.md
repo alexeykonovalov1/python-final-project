@@ -2,11 +2,11 @@
 
 **CIS-117 — Python Programming | Fall 2026**
 
-**Status:** Project scaffold only. Alternative project pending instructor approval. Numerical methods and application features have not been implemented.
+**Status:** Early prototype. Alternative project approval has not been documented here. The four-mode GUI, introductory lessons and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
 
 ## Objective
 
-Build a desktop Python application to compare numerical approximations of definite integrals. Study accuracy, absolute error, computational time and convergence as the number of subdivisions or samples increases.
+Build an interactive desktop learning laboratory for numerical integration. Users study methods, predict mathematical results, run numerical experiments, and test their knowledge. The research extension investigates accuracy, convergence and computational efficiency separately from the coursework.
 
 ## Planned methods
 
@@ -17,13 +17,24 @@ Build a desktop Python application to compare numerical approximations of defini
 - Simpson's rule (even number of subdivisions)
 - Monte Carlo integration (random sampling with an optional seed)
 
+## Application modes
+
+| Mode | Purpose | Current status |
+| --- | --- | --- |
+| Learn | Study the six methods, formulas and limitations | Introductory text available; full lessons pending |
+| Experiment | Predict, calculate, compare errors and visualize results | Screen scaffold only |
+| Quiz | Answer questions, receive explanations and scores | One offline demo question; Gemini generation pending |
+| History | Review saved experiments, scores and mistakes | Screen scaffold only |
+
+The central learning cycle is **predict → experiment → explain**. Gemini will generate at least five questions per quiz based on the selected topic and difficulty. Python will grade answers against independently verified keys; generated content must not be executed or treated as authoritative mathematics.
+
 ## Planned features
 
 - Select an integrand, interval and number of subdivisions or samples.
 - Compare approximations with independently verified analytical values.
 - Display errors and execution times; compare convergence using graphs.
 - Use Gemini to suggest practice integrals or explain computed results, not as the numerical solver or the source of trusted reference answers.
-- Save and retrieve experiments using SQLite.
+- Save and retrieve experiments, quiz questions, user answers and scores using SQLite.
 - Present the results in a Tkinter desktop interface.
 
 ## Project structure
@@ -31,7 +42,10 @@ Build a desktop Python application to compare numerical approximations of defini
 | File | Purpose |
 | --- | --- |
 | `main.py` | Application entry point |
-| `gui.py` | Tkinter window |
+| `gui.py` | Four-mode Tkinter interface |
+| `lessons.py` | Introductory learning content |
+| `quiz.py` | Quiz data and scoring |
+| `tests/test_quiz.py` | Offline grading tests |
 | `integration.py` | Six numerical method function stubs |
 | `experiments.py` | Error, timing and convergence comparison |
 | `database.py` | SQLite storage and experiment history |
@@ -55,7 +69,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The current application opens a placeholder window only. Tkinter and SQLite are included with standard Windows Python installations. To confirm Tkinter works, run `py -m tkinter`.
+The current application opens a four-tab window with introductory lessons and one offline quiz question. Experiment and History are placeholders. Tkinter and SQLite are included with standard Windows Python installations. To confirm Tkinter works, run `py -m tkinter`.
 
 When ready to integrate Gemini, copy `.env.example` to `.env` and add your own Gemini API key there. Never commit API keys or the local database.
 
@@ -65,7 +79,11 @@ When ready to integrate Gemini, copy `.env.example` to `.env` and add your own G
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Tests for numerical correctness are intentionally skipped until the corresponding methods are implemented.
+Tests for numerical correctness are intentionally skipped until the corresponding methods are implemented. Quiz scoring tests can be run without an API key.
+
+## Research extension
+
+See [research/](research/) for the journal, preliminary research questions and references. Keep future Honors research distinct from the original coursework.
 
 ## Demonstration video
 
