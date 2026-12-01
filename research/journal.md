@@ -25,6 +25,12 @@ A dated record of mathematical derivations, experiments, observations, and open 
 - Motivation for later research: investigate when alignment of corners with sampling panels changes error and method rankings.
 - The example is an analytical teaching case; no general integration algorithms or computational experiments have been implemented.
 
+## 2026-12-01 — Interactive visual learning design
+
+- Keep each example integrand and interval fixed; vary only the subdivision or sample count.
+- For the V-shaped teaching case, an even n divisible by four places the corner at a Simpson panel boundary, so both Simpson and trapezoidal are exact. When n = 2 modulo 4, a Simpson panel straddles the corner. This is mathematical reasoning for the fixed teaching case, not an original research result.
+- Diagrams visualize sampling and alignment without calculating general numerical integrals. Future experiments will measure the resulting errors.
+
 ## Entry template
 
 ### YYYY-MM-DD — Topic
