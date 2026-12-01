@@ -2,7 +2,7 @@
 
 **CIS-117 — Python Programming | Fall 2026**
 
-**Status:** Early prototype. Alternative project approval has not been documented here. The four-mode GUI, introductory lessons and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
+**Status:** Early prototype. Alternative project approval has not been documented here. The four-mode GUI, eight conceptual lessons with diagrams and one offline quiz question are prepared. Numerical methods, Gemini and SQLite remain unimplemented.
 
 ## Objective
 
@@ -21,12 +21,16 @@ Build an interactive desktop learning laboratory for numerical integration. User
 
 | Mode | Purpose | Current status |
 | --- | --- | --- |
-| Learn | Study the six methods, formulas and limitations | Introductory text available; full lessons pending |
+| Learn | Study the six methods, formulas and limitations | Eight conceptual lessons with fixed visual examples and navigation |
 | Experiment | Predict, calculate, compare errors and visualize results | Screen scaffold only |
 | Quiz | Answer questions, receive explanations and scores | One offline demo question; Gemini generation pending |
 | History | Review saved experiments, scores and mistakes | Screen scaffold only |
 
 The central learning cycle is **predict → experiment → explain**. Gemini will generate at least five questions per quiz based on the selected topic and difficulty. Python will grade answers against independently verified keys; generated content must not be executed or treated as authoritative mathematics.
+
+## Learn curriculum
+
+The Learn tab covers foundations, left/right/midpoint sums, trapezoidal and Simpson rules, Monte Carlo, and choosing a method. It emphasizes monotonicity, curvature, sampling, accuracy, and exceptions such as the V-shaped function where trapezoidal is exact but Simpson is not for a particular grid. The future quiz should test the reasoning taught here, rather than mainly arithmetic. Diagrams and numerical examples are fixed teaching illustrations, not results from the unfinished numerical algorithms.
 
 ## Planned features
 
@@ -43,7 +47,8 @@ The central learning cycle is **predict → experiment → explain**. Gemini wil
 | --- | --- |
 | `main.py` | Application entry point |
 | `gui.py` | Four-mode Tkinter interface |
-| `lessons.py` | Introductory learning content |
+| `lessons.py` | Eight conceptual lessons and fixed worked examples |
+| `lesson_diagrams.py` | Illustrative Tkinter diagrams for learning |
 | `quiz.py` | Quiz data and scoring |
 | `tests/test_quiz.py` | Offline grading tests |
 | `integration.py` | Six numerical method function stubs |
@@ -69,7 +74,7 @@ py -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-The current application opens a four-tab window with introductory lessons and one offline quiz question. Experiment and History are placeholders. Tkinter and SQLite are included with standard Windows Python installations. To confirm Tkinter works, run `py -m tkinter`.
+The current application opens a four-tab window with eight conceptual lessons and one offline quiz question. Experiment and History are placeholders. Tkinter and SQLite are included with standard Windows Python installations. To confirm Tkinter works, run `py -m tkinter`.
 
 When ready to integrate Gemini, copy `.env.example` to `.env` and add your own Gemini API key there. Never commit API keys or the local database.
 
