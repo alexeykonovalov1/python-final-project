@@ -4,10 +4,10 @@
 import queue
 import threading
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, simpledialog
 
 from quiz import offline_quiz, grade_quiz
-from gemini_quiz import generate_quiz
+from gemini_quiz import generate_quiz, local_settings
 from ui_widgets import (PillButton, RoundedCard, RoundedProgress,
                         BACKGROUND, SURFACE, TEXT, MUTED, ACCENT,
                         DARK, CONTROL, TRACK)
@@ -25,6 +25,7 @@ class QuizView:
         self.index = 0
         self.reviewing = False
         self.busy = False
+        self.api_key = None
         self.results = queue.Queue()
 
         ttk.Label(parent, text="Quiz: Numerical integration",
@@ -119,19 +120,30 @@ class QuizView:
         if mode == "Offline":
             self.load_questions(offline_quiz(self.scope), mode)
             return
+        if not self.api_key:
+            self.api_key, _ = local_settings()
+        if not self.api_key:
+            # Masked prompt is the desktop equivalent of Colab's getpass.
+            self.api_key = simpledialog.askstring(
+                "Gemini API key", "Enter your Gemini API key:",
+                show="*", parent=self.parent.winfo_toplevel())
+            if not self.api_key or not self.api_key.strip():
+                self.api_key = None
+                return
+            self.api_key = self.api_key.strip()
         self.busy = True
         self.status.config(text="Generating five questions with Gemini…")
         for button in [self.offline_button, self.ai_button, *self.scope_buttons.values(),
                        self.previous, self.next, *self.options]:
             button.set_enabled(False)
-        threading.Thread(target=self.request_questions, args=(self.scope,),
+        threading.Thread(target=self.request_questions, args=(self.scope, self.api_key),
                          daemon=True).start()
         self.parent.after(100, self.poll_results)
 
-    def request_questions(self, scope):
+    def request_questions(self, scope, api_key):
         """Run the API request outside Tkinter's event loop."""
         try:
-            self.results.put((True, generate_quiz(scope)))
+            self.results.put((True, generate_quiz(scope, api_key)))
         except Exception as error:
             self.results.put((False, str(error) if isinstance(error, ValueError)
                               else "Gemini request failed. Try again or use offline practice."))
@@ -149,6 +161,7 @@ class QuizView:
         if ok:
             self.load_questions(data, "Gemini")
         else:
+            self.api_key = None
             if self.questions:
                 self.render_question()
             else:
