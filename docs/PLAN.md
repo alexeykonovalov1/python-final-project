@@ -2,6 +2,39 @@
 
 Initial release: CIS-117 final project. Instructor approval confirmed by the student on December 1, 2026. Course submission deadline: December 11, 2026 at 11:59 PM Pacific.
 
+## Next implementation — conceptual quiz and AI
+
+The 13-lesson curriculum and interactive diagrams are prepared; local GUI testing is still pending. Keep the current application scope unchanged.
+
+### Step 1 — Offline conceptual quiz
+
+- [ ] Create a small verified question/scenario bank linked to the two curriculum parts.
+- [ ] Cover monotonicity (left/right under- and overestimation), curvature (midpoint/trapezoidal), exactness, sharp corners, missed oscillations, and Monte Carlo reliability.
+- [ ] Emphasize reasoning and method selection over repetitive arithmetic. Include the function, interval, and sampling count wherever the answer depends on them.
+- [ ] Add topic selection (Part I, Part II, or both), difficulty selection, and a five-question session.
+- [ ] Implement question navigation, answer selection, explanatory feedback, and final scoring in Python.
+- [ ] Test scoring and the offline fallback before introducing API calls.
+
+### Step 2 — Gemini integration
+
+- [ ] Load the Gemini API key and model from local environment configuration; never commit credentials.
+- [ ] Select relevant lessons and verified scenarios locally. Send Gemini the selected topic, difficulty, scenario facts, and constraints.
+- [ ] Request a structured JSON response containing five question variants with scenario identifiers and answer choices.
+- [ ] Keep mathematical facts, canonical answers, and trusted explanations under Python's control. Gemini may vary wording and distractors; do not let its proposed answer key override the verified key.
+- [ ] Validate response structure, known scenario identifiers, unique choices, answer mapping, and question count. Reject unsupported mathematical changes or ambiguous variants; schema validation alone cannot establish semantic correctness. Use verified offline questions whenever reliable validation is not possible.
+- [ ] Keep the GUI responsive during requests and handle missing keys, API/network errors, and malformed output with a clear offline fallback.
+- [ ] Test with sample responses before testing the live API.
+
+### Step 3 — Remaining application work
+
+- [ ] Derive and implement the six numerical methods independently, then test them with known integrals.
+- [ ] Connect numerical methods to Experiment and compare accuracy, timing, function evaluations, and convergence.
+- [ ] Add Gemini explanations grounded in locally computed experiment results; no AI-generated numerical answers are used as the source of truth.
+- [ ] Implement SQLite persistence for experiment results and quiz attempts, and connect History.
+- [ ] Complete local end-to-end testing, documentation, demonstration video, and course submission.
+
+AI's main role is the quiz tutor; the numerical engine and grading remain deterministic Python code. AI-based history analysis is optional and deferred. No new feature is considered implemented until it has been added and tested.
+
 ## Phase 1 — Mathematics
 
 - [ ] Derive the formula for each numerical integration method.
@@ -62,4 +95,4 @@ These are presentation and usability improvements, not prerequisites for course 
 
 ## Start here next time
 
-Open `integration.py`. Begin with the left Riemann sum, then test it before moving to the right and midpoint methods. The function bodies have deliberately been left unfinished.
+Open `quiz.py` and `lessons.py`. Start with verified conceptual scenarios, then build the five-question offline quiz. After that, connect Gemini using the validation and fallback plan above. The general integration function bodies in `integration.py` remain deliberately unfinished for independent implementation.
