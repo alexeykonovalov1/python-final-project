@@ -2,6 +2,7 @@
 # Tkinter canvas visualizations for experiment results.
 
 import math
+from ui_widgets import rounded, clear_rounded
 
 COLORS = {"Left":"#2563eb","Right":"#d97706","Midpoint":"#16836c",
           "Trapezoidal":"#8b5cf6","Simpson":"#dc4664","Monte Carlo":"#475569"}
@@ -9,7 +10,7 @@ COLORS = {"Left":"#2563eb","Right":"#d97706","Midpoint":"#16836c",
 
 def plot_approximations(canvas, experiment):
     """Draw estimates and the exact integral on a shared numeric axis."""
-    canvas.delete("all")
+    clear_rounded(canvas)
     w = max(canvas.winfo_width(), 300)
     h = max(canvas.winfo_height(), 170)
     left, right, top, bottom = 105, w-22, 24, h-25
@@ -27,8 +28,9 @@ def plot_approximations(canvas, experiment):
     for i, row in enumerate(rows):
         y = top+(i+.5)*dy
         canvas.create_text(left-8,y,text=row["method"],anchor="e",fill="#334155")
-        canvas.create_rectangle(px(0),y-dy*.28,px(row["approximation"]),y+dy*.28,
-                                fill=COLORS[row["method"]],outline="")
+        x0,x1 = sorted((px(0),px(row["approximation"])))
+        if x1-x0 >= 1:
+            rounded(canvas,x0,y-dy*.28,x1,y+dy*.28,5,fill=COLORS[row["method"]])
     x = px(experiment["exact"])
     canvas.create_line(x,top-7,x,bottom+3,fill="#111827",width=2,dash=(5,3))
     canvas.create_text(x,12,text="Exact",fill="#111827",font=("Segoe UI",9,"bold"))
@@ -38,7 +40,7 @@ def plot_approximations(canvas, experiment):
 
 def plot_convergence(canvas, results):
     """Draw positive errors on log-log axes; exact zeros are shown at the floor."""
-    canvas.delete("all")
+    clear_rounded(canvas)
     if not results:
         return
     w = max(canvas.winfo_width(), 300)
