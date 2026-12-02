@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import ttk
 import queue
 import threading
-from experiments import EXAMPLES, METHODS, compare_methods, convergence_study
+from experiments import EXAMPLES, METHODS, compare_methods, convergence_study, prediction_summary
 from visualization import plot_approximations, plot_convergence, COLORS
 from database import save_experiment
 from gemini import explain_results
@@ -111,8 +111,9 @@ class ExperimentView:
         except (ValueError,KeyError,ArithmeticError):
             self.status.config(text="Choose a listed function and an integer n from 1 to 10000.")
             return
-        best = min(r["error"] for r in rows)
-        winners = [r["method"] for r in rows if abs(r["error"]-best)<=1e-12]
+        winners, outcome = prediction_summary(self.experiment)
+        self.experiment["winning_methods"] = winners
+        self.experiment["prediction_outcome"] = outcome
         table_rows = [
             (row["method"], (row["method"], f'{row["approximation"]:.7g}',
              f'{row["error"]:.3g}', row["evaluations"], f'{row["seconds"]*1e6:.1f}'))
@@ -122,8 +123,9 @@ class ExperimentView:
         self.table.set_rows(table_rows, highlights=winners)
         self.exact.config(text=f"Exact integral: {exact:.10g}   |   n = {n}")
         prediction = self.prediction.get()
-        feedback = "" if prediction=="No prediction" else (
-            " Your prediction matched." if prediction in winners else " Your prediction did not match.")
+        feedback = {"Not predicted": "", "Correct": " Your prediction matched.",
+                    "Incorrect": " Your prediction did not match.",
+                    "N/A": " Prediction not applicable."}.get(outcome, "")
         if prediction == "Simpson" and n % 2:
             feedback = " Prediction not applicable: Simpson requires even n."
         self.summary.config(text="Smallest absolute error: "+", ".join(winners)+"."+feedback)
