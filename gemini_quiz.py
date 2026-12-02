@@ -24,6 +24,46 @@ def local_settings():
     return key, model
 
 
+# Both tabs share one in-memory credential for the current session.
+_session_key = None
+
+
+def session_key(parent):
+    """Return the session key, asking once with a masked dialog if needed."""
+    global _session_key
+    if _session_key is None:
+        _session_key, _ = local_settings()
+    if not _session_key:
+        from tkinter import simpledialog
+        value = simpledialog.askstring("Gemini API key", "Enter your Gemini API key:",
+                                       show="*", parent=parent.winfo_toplevel())
+        _session_key = value.strip() if value else ""
+    return _session_key
+
+
+def forget_session_key():
+    """Allow a corrected key to be entered on the next request."""
+    global _session_key
+    _session_key = ""
+
+
+def api_error_message(error):
+    """Describe common SDK failures without exposing raw error data or keys."""
+    code = getattr(error, "code", None)
+    status = getattr(error, "status", None)
+    if code in (401, 403) or status in ("UNAUTHENTICATED", "PERMISSION_DENIED"):
+        return "Gemini rejected the API key or its permissions. Enter a valid key."
+    if code == 404 or status == "NOT_FOUND":
+        return "Gemini model unavailable. Check GEMINI_MODEL in your local configuration."
+    if code == 429 or status == "RESOURCE_EXHAUSTED":
+        return "Gemini quota or rate limit reached. Try again later."
+    if code == 400 or status == "INVALID_ARGUMENT":
+        return "Gemini rejected the request. Check the API key and model configuration."
+    if isinstance(code, int) and code >= 500:
+        return "Gemini service is temporarily unavailable. Try again later."
+    return "Gemini request failed. Check your internet connection and configuration."
+
+
 def generate_quiz(scope, api_key=None):
     """Generate five lesson-based questions using the Google Gen AI SDK."""
     key, model = local_settings()
@@ -69,9 +109,8 @@ def generate_quiz(scope, api_key=None):
             )
         finally:
             client.close()
-    except Exception:
-        # Do not display raw API errors that might include credentials.
-        raise ValueError("Gemini request failed. Check your API key, model, quota and connection.") from None
+    except Exception as error:
+        raise ValueError(api_error_message(error)) from None
     try:
         questions = json.loads(response.text)
     except (TypeError, ValueError):
