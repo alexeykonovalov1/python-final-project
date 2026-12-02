@@ -382,9 +382,9 @@ class RoundedSlider(tk.Canvas):
 class RoundedScrollbar(tk.Canvas):
     """A slim vertical scrollbar with a rounded, draggable thumb."""
 
-    def __init__(self, parent, bg):
+    def __init__(self, parent, bg, width=14):
         """Create the scrollbar and bind pointer and keyboard controls."""
-        super().__init__(parent, bg=bg, width=14, bd=0, highlightthickness=0,
+        super().__init__(parent, bg=bg, width=width, bd=0, highlightthickness=0,
                          takefocus=True)
         self.first, self.last = 0.0, 1.0
         self.command = None
@@ -420,7 +420,8 @@ class RoundedScrollbar(tk.Canvas):
         fraction = self.last - self.first
         thumb = min(track, max(24, fraction * track))
         travel = track - thumb
-        top = 2 + travel * self.first / (1 - fraction) if fraction < 1 else 2
+        ratio = max(0.0, min(1.0, self.first / (1 - fraction))) if fraction < 1 else 0
+        top = 2 + travel * ratio
         return top, thumb, travel
 
     def redraw(self, event=None):
@@ -430,9 +431,11 @@ class RoundedScrollbar(tk.Canvas):
             return
         h = self.winfo_height()
         top, thumb, _ = self.geometry_values()
-        rounded(self, 3, 2, 11, h-2, 4, fill=TRACK)
+        left, right = 3, max(4, self.winfo_width()-3)
+        radius = (right-left)/2
+        rounded(self, left, 2, right, h-2, radius, fill=TRACK)
         color = ACCENT if self.hover or self.drag_offset is not None else "#8eaac1"
-        rounded(self, 3, top, 11, top+thumb, 4, fill=color,
+        rounded(self, left, top, right, top+thumb, radius, fill=color,
                 outline=DARK if self.focus_get() == self else "")
 
     def set_hover(self, hover):
@@ -471,6 +474,7 @@ class RoundedScrollbar(tk.Canvas):
         _, _, travel = self.geometry_values()
         if travel > 0:
             ratio = (event.y - 2 - self.drag_offset) / travel
+            ratio = max(0.0, min(1.0, ratio))
             self.move_to(ratio * (1 - (self.last - self.first)))
 
     def release(self, event):
