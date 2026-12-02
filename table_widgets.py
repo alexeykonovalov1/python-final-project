@@ -67,7 +67,7 @@ class RoundedTable(ttk.Frame):
     """A compact table with rounded rows, fixed headings and optional selection."""
 
     def __init__(self, parent, columns, weights, visible_rows=6,
-                 alignments=None, on_select=None, row_height=32):
+                 alignments=None, on_select=None, row_height=32, font_size=10):
         """Create a fixed header, scrollable rows and accessible keyboard controls."""
         super().__init__(parent, style="Card.TFrame")
         self.columns = columns
@@ -80,15 +80,16 @@ class RoundedTable(ttk.Frame):
         self.highlights = set()
         self.selected = None
         self.hovered = None
-        self.body_font = tkfont.Font(family="Segoe UI", size=10)
-        self.header_font = tkfont.Font(family="Segoe UI", size=10, weight="bold")
+        self.body_font = tkfont.Font(family="Segoe UI", size=font_size)
+        self.header_font = tkfont.Font(family="Segoe UI", size=font_size, weight="bold")
         self.header = tk.Canvas(self, bg=SURFACE, height=32, width=1,
                                 bd=0, highlightthickness=0)
         self.header.grid(row=0, column=0, sticky="ew")
         self.body = tk.Canvas(self, bg=SURFACE, height=row_height*visible_rows,
                               width=1, bd=0, highlightthickness=0,
                               takefocus=bool(on_select), yscrollincrement=row_height)
-        self.body.grid(row=1, column=0, sticky="ew")
+        self.body.grid(row=1, column=0, sticky="nsew")
+        self.rowconfigure(1, weight=1)
         self.columnconfigure(0, weight=1)
         if on_select:
             scroll = RoundedScrollbar(self, SURFACE)
@@ -112,8 +113,8 @@ class RoundedTable(ttk.Frame):
         self.highlights = set(highlights)
         self.selected = None
         self.hovered = None
-        self.body.yview_moveto(0)
         self.draw_rows()
+        self.body.yview_moveto(0)
 
     def cell_positions(self, width):
         """Return proportional column boundaries."""
