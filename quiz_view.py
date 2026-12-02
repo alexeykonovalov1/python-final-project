@@ -4,11 +4,11 @@
 import queue
 import threading
 import tkinter as tk
-from tkinter import ttk, simpledialog
+from tkinter import ttk
 
 from quiz import offline_quiz, grade_quiz
 from database import save_quiz_attempt
-from gemini_quiz import generate_quiz, local_settings
+from gemini_quiz import generate_quiz, session_key, forget_session_key
 from ui_widgets import (PillButton, RoundedCard, RoundedProgress,
                         BACKGROUND, SURFACE, TEXT, MUTED, ACCENT,
                         DARK, CONTROL, TRACK)
@@ -121,17 +121,9 @@ class QuizView:
         if mode == "Offline":
             self.load_questions(offline_quiz(self.scope), mode)
             return
+        self.api_key = session_key(self.parent)
         if not self.api_key:
-            self.api_key, _ = local_settings()
-        if not self.api_key:
-            # Masked prompt is the desktop equivalent of Colab's getpass.
-            self.api_key = simpledialog.askstring(
-                "Gemini API key", "Enter your Gemini API key:",
-                show="*", parent=self.parent.winfo_toplevel())
-            if not self.api_key or not self.api_key.strip():
-                self.api_key = None
-                return
-            self.api_key = self.api_key.strip()
+            return
         self.busy = True
         self.status.config(text="Generating five questions with Gemini…")
         for button in [self.offline_button, self.ai_button, *self.scope_buttons.values(),
@@ -163,6 +155,8 @@ class QuizView:
             self.load_questions(data, "Gemini")
         else:
             self.api_key = None
+            if "API key" in data:
+                forget_session_key()
             if self.questions:
                 self.render_question()
             else:
