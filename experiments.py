@@ -59,3 +59,20 @@ def convergence_study(f, a, b, sample_sizes, exact_value):
                 row["error_type"] = "absolute"
             results.append(row)
     return results
+
+
+def prediction_summary(experiment):
+    """Find the most accurate methods and assess the saved prediction."""
+    rows = experiment.get("results", [])
+    prediction = experiment.get("prediction") or "No prediction"
+    if not rows:
+        return [], "Unavailable"
+    best = min(row["error"] for row in rows)
+    winners = [row["method"] for row in rows if abs(row["error"] - best) <= 1e-12]
+    if prediction == "No prediction":
+        outcome = "Not predicted"
+    elif prediction not in {row["method"] for row in rows}:
+        outcome = "N/A"
+    else:
+        outcome = "Correct" if prediction in winners else "Incorrect"
+    return winners, outcome
