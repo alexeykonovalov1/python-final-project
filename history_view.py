@@ -4,6 +4,7 @@
 import tkinter as tk
 from tkinter import ttk
 from database import load_experiments, load_quiz_attempts
+from experiments import prediction_summary
 from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT
 from table_widgets import RoundedTable
 
@@ -24,17 +25,18 @@ class HistoryView:
         content = panel.content
         self.status = ttk.Label(content,style="CardMuted.TLabel")
         self.status.pack(anchor="w",pady=(0,8))
-        self.table = RoundedTable(content, ("Type", "Result", "Saved (UTC)"),
-                                  (1.1,3.4,2.0), visible_rows=5,
-                                  row_height=36, on_select=self.show_details)
-        self.table.pack(fill="x")
+        self.table = RoundedTable(content,
+                                  ("Type", "Function / quiz", "n", "Prediction", "Best method", "Outcome", "Saved (UTC)"),
+                                  (1.0,1.7,.45,1.15,1.3,1.05,1.7), visible_rows=8,
+                                  row_height=34, on_select=self.show_details, font_size=11)
+        self.table.pack(fill="both",expand=True)
         ttk.Label(content,text="Details",style="CardTitle.TLabel").pack(anchor="w",pady=(12,6))
         frame = ttk.Frame(content,style="Card.TFrame")
         frame.pack(fill="both",expand=True)
         scroll = RoundedScrollbar(frame,SURFACE)
         scroll.pack(side="right",fill="y")
         self.detail = tk.Text(frame,wrap="word",bg=SURFACE,fg=TEXT,relief="flat",
-                              height=8,yscrollcommand=scroll.set,font=("Segoe UI",11))
+                              height=5,yscrollcommand=scroll.set,font=("Segoe UI",11))
         self.detail.pack(side="left",fill="both",expand=True)
         scroll.command = self.detail.yview
         self.detail.tag_configure("heading",font=("Segoe UI",12,"bold"),foreground=ACCENT,spacing3=8)
@@ -57,9 +59,16 @@ class HistoryView:
         for kind,r in sorted(rows,key=lambda item:item[1]["created_at"],reverse=True):
             key = f"{kind}-{r['id']}"
             self.records[key] = (kind,r)
-            description = (f"{r['function']} on [0, 1] · n = {r['n']}" if kind=="Experiment"
-                           else f"{r['topic']} · {r['score']}/{len(r['questions'])}")
-            table_rows.append((key,(kind,description,r["created_at"])))
+            if kind == "Experiment":
+                winners, outcome = prediction_summary(r)
+                prediction = r.get("prediction") or "No prediction"
+                values = (kind, r["function"], r["n"],
+                          "—" if prediction == "No prediction" else prediction,
+                          ", ".join(winners) or "—", outcome, r["created_at"])
+            else:
+                values = (kind, r["topic"], "—", "—", "—",
+                          f"{r['score']}/{len(r['questions'])}", r["created_at"])
+            table_rows.append((key,values))
         self.table.set_rows(table_rows)
         self.status.config(text=f"{len(experiments)} experiments · {len(quizzes)} completed quizzes")
 
@@ -80,9 +89,14 @@ class HistoryView:
             return
         kind,r = self.records[key]
         if kind=="Experiment":
-            lines = [f"Function: {r['function']}   n = {r['n']}",
+            winners, outcome = prediction_summary(r)
+            lines = [f"Function: {r['function']} on [{r.get('a',0)}, {r.get('b',1)}]   |   n = {r['n']}",
                      f"Exact integral: {r['exact']:.10g}",
-                     f"Prediction: {r.get('prediction','None')}",""]
+                     f"Your prediction: {r.get('prediction') or 'No prediction'}",
+                     "Most accurate: " + (", ".join(winners) or "Unavailable"),
+                     f"Prediction outcome: {outcome}", ""]
+            if r.get("prediction") == "Simpson" and outcome == "N/A":
+                lines.extend(["Simpson requires even n.", ""])
             for row in r["results"]:
                 lines.append(f"{row['method']}: {row['approximation']:.8g} | error {row['error']:.4g} | {row['evaluations']} evaluations")
         else:
