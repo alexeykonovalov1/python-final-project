@@ -80,6 +80,9 @@ class RoundedTable(ttk.Frame):
         self.highlights = set()
         self.selected = None
         self.hovered = None
+        self._scroll_region = None
+        self._redraw_job = None
+        self._view_fractions = None
         self.body_font = tkfont.Font(family="Segoe UI", size=font_size)
         self.header_font = tkfont.Font(family="Segoe UI", size=font_size, weight="bold")
         self.header = tk.Canvas(self, bg=SURFACE, height=32, width=1,
@@ -87,23 +90,24 @@ class RoundedTable(ttk.Frame):
         self.header.grid(row=0, column=0, sticky="ew")
         self.body = tk.Canvas(self, bg=SURFACE, height=row_height*visible_rows,
                               width=1, bd=0, highlightthickness=0,
-                              takefocus=bool(on_select), yscrollincrement=row_height)
+                              takefocus=bool(on_select), yscrollincrement=1)
         self.body.grid(row=1, column=0, sticky="nsew")
         self.rowconfigure(1, weight=1)
         self.columnconfigure(0, weight=1)
         if on_select:
-            scroll = RoundedScrollbar(self, SURFACE)
+            scroll = RoundedScrollbar(self, SURFACE, width=18)
             scroll.grid(row=1, column=1, sticky="ns", padx=(3,0))
-            scroll.command = self.body.yview
-            self.body.config(yscrollcommand=scroll.set, cursor="hand2")
+            self.scrollbar = scroll
+            scroll.command = self.scroll_view
+            self.body.config(yscrollcommand=self.on_scroll, cursor="hand2")
             self.body.bind("<Button-1>", self.click)
             self.body.bind("<Motion>", self.hover)
             self.body.bind("<Leave>", self.leave)
             self.body.bind("<Up>", lambda event: self.move(-1))
             self.body.bind("<Down>", lambda event: self.move(1))
             self.body.bind("<MouseWheel>", self.wheel)
-            self.body.bind("<Button-4>", lambda event: self.body.yview_scroll(-1,"units"))
-            self.body.bind("<Button-5>", lambda event: self.body.yview_scroll(1,"units"))
+            self.body.bind("<Button-4>", lambda event: self.body.yview_scroll(-self.row_height,"units"))
+            self.body.bind("<Button-5>", lambda event: self.body.yview_scroll(self.row_height,"units"))
         self.header.bind("<Configure>", self.draw_header)
         self.body.bind("<Configure>", self.draw_rows)
 
@@ -157,13 +161,20 @@ class RoundedTable(ttk.Frame):
         clear_rounded(self.body)
         w = self.body.winfo_width()
         height = max(self.body.winfo_height(),len(self.rows)*self.row_height)
-        self.body.config(scrollregion=(0,0,w,height))
+        region = (0,0,w,height)
+        if region != self._scroll_region:
+            self._scroll_region = region
+            self.body.config(scrollregion=region)
         if w < 3:
             return
         if not self.rows:
             self.body.create_text(10,18,anchor="w",text="No results yet",
                                   fill=MUTED,font=self.body_font)
-        for i,(key,values) in enumerate(self.rows):
+        # Render only visible rows plus one on either side to keep dragging smooth.
+        start = max(0, int(self.body.canvasy(0)//self.row_height)-1)
+        end = min(len(self.rows), int(self.body.canvasy(self.body.winfo_height())//self.row_height)+2)
+        for i in range(start,end):
+            key,values = self.rows[i]
             y = i*self.row_height
             selected = key == self.selected
             color = ACCENT if selected else (
@@ -172,6 +183,28 @@ class RoundedTable(ttk.Frame):
             rounded(self.body,0,y+2,w,y+self.row_height-2,9,fill=color)
             self.draw_cells(self.body,values,y+self.row_height/2,self.body_font,
                             "white" if selected else TEXT)
+
+    def on_scroll(self,first,last):
+        """Synchronize the scrollbar and redraw the visible portion of the list."""
+        self.scrollbar.set(first,last)
+        fractions = (float(first),float(last))
+        if fractions == self._view_fractions:
+            return
+        self._view_fractions = fractions
+        if self._redraw_job is None:
+            self._redraw_job = self.body.after_idle(self.redraw_visible)
+
+    def redraw_visible(self):
+        """Coalesce scrolling updates into one redraw."""
+        self._redraw_job = None
+        self.draw_rows()
+
+    def scroll_view(self,*args):
+        """Scroll by full rows for arrows or wheel, and pixels for thumb dragging."""
+        if args[0] == "scroll" and args[2] == "units":
+            self.body.yview_scroll(int(args[1])*self.row_height,"units")
+        else:
+            self.body.yview(*args)
 
     def key_at(self, event):
         """Find the record under the pointer."""
@@ -225,5 +258,7 @@ class RoundedTable(ttk.Frame):
 
     def wheel(self, event):
         """Scroll through history with the mouse wheel."""
-        self.body.yview_scroll(-1 if event.delta>0 else 1,"units")
+        if event.delta:
+            steps = max(1,abs(event.delta)//120)
+            self.body.yview_scroll((-1 if event.delta>0 else 1)*steps*self.row_height,"units")
         return "break"
