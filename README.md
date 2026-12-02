@@ -3,41 +3,68 @@
 CIS-117 Python Programming — Fall 2026  
 Alexey Konovalov
 
-This Python application teaches numerical integration through interactive lessons, examples, and quizzes.
+A Python desktop application for learning numerical integration through interactive lessons, experiments, and quizzes.
 
 ## Features
 
-- **Learn:** 13 lessons on Riemann sums, the trapezoidal rule, Simpson's rule, Monte Carlo integration, and their limitations. Interactive diagrams allow users to change the number of subdivisions or samples.
-- **Experiment:** Compare six numerical integration methods on seven curated functions, predict the most accurate method, inspect absolute errors, timings and evaluation counts, and plot convergence. Optional Gemini commentary explains the calculated results.
-- **Quiz:** Choose all lessons, integration techniques, or limitations. Practice offline with five reviewed conceptual questions, or generate five new questions with Gemini. Python scores the quiz and displays correct answers and explanations.
-- **History:** Local SQLite storage for experiments and completed quizzes, including their questions, answers and scores.
-
-All four application modes are implemented. Six numerical integration tests and three SQLite persistence tests passed in a separate Python environment using copies of the committed modules. Full desktop testing and live Gemini verification remain pending.
+- **Learn:** 13 lessons covering Riemann sums, the trapezoidal rule, Simpson's rule, Monte Carlo integration, and their limitations. Interactive diagrams show how changing the sample count affects an approximation.
+- **Experiment:** Compare six methods on seven functions with known exact integrals. Predict the most accurate method, compare errors and evaluation counts, view convergence graphs, and request Gemini explanations.
+- **Quiz:** Choose a lesson group and practice with five offline questions or five newly generated Gemini questions. Python scores answers and displays corrections and explanations.
+- **History:** Review experiments, predictions, numerical results, and completed quizzes saved in a local SQLite database.
 
 ## Run the application
+
+Install Python with Tkinter support. Clone the repository (GitHub access is required while the repository is private), open its folder, and run the following commands on Windows:
 
 ```powershell
 git clone https://github.com/alexeykonovalov1/python-final-project.git
 cd python-final-project
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py
+py -m pip install -r requirements.txt
+py main.py
 ```
 
-The GUI uses Tkinter. Offline practice requires no additional packages. Gemini uses the Google Gen AI SDK (`genai.Client` and `client.models.generate_content`), as in Homework 14. Install `requirements.txt`, create a key at https://aistudio.google.com/apikey, and enter it in the masked prompt when you click Generate with Gemini. The key is kept in memory during the session. Optionally use a local `.env` file or environment variable `GEMINI_API_KEY`; set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite`. Never commit API keys. Gemini responses are checked for structure; generated mathematical answers still require review.
+If the Python launcher is unavailable, use `python` or the path to your Python executable instead of `py` in both commands. A virtual environment is optional.
+
+The learning tools, numerical experiments, offline quizzes, and history do not require an internet connection or an API key.
+
+### Gemini
+
+Install the dependency in `requirements.txt` and obtain an API key from [Google AI Studio](https://aistudio.google.com/apikey). Click **Generate with Gemini** in Quiz or **Explain with Gemini** in Experiment and enter the key in the masked dialog. Both tabs share the key during the session.
+
+Alternatively, configure `GEMINI_API_KEY` in a local `.env` file or environment variable. The optional `GEMINI_MODEL` setting overrides the default model, `gemini-3.5-flash-lite`. Do not commit credentials. Gemini responses are checked for valid structure, but generated mathematical explanations and answer keys may contain mistakes.
+
+## Numerical experiments
+
+The seven example functions are defined on [0, 1] and have known analytical integrals. The calculator accepts 1–10,000 subdivisions or samples. Composite Simpson's rule requires an even number of subintervals.
+
+Monte Carlo uses seed 117 for reproducible comparisons. Convergence graphs report root-mean-square error over 20 seeded Monte Carlo runs and absolute error for the deterministic methods. Timings are individual measurements, not rigorous benchmarks. Equal sample counts do not necessarily imply equal computational cost.
+
+All numerical results are calculated by Python, not Gemini.
+
+## Code organization
+
+| Files | Purpose |
+|---|---|
+| `main.py`, `gui.py` | Application entry point and main window |
+| `lessons.py`, `lesson_diagrams.py` | Lesson content and interactive examples |
+| `integration.py`, `experiments.py` | Numerical algorithms, comparisons, and convergence |
+| `experiment_view.py`, `visualization.py` | Experiment interface and plots |
+| `quiz.py`, `quiz_view.py` | Question bank, validation, scoring, and quiz interface |
+| `gemini.py`, `gemini_quiz.py` | Shared Gemini API requests, quiz generation, and explanations |
+| `database.py`, `config.py`, `history_view.py` | Local storage and saved-result review |
+| `ui_widgets.py`, `table_widgets.py`, `plot_render.py` | Reusable interface controls and diagram rendering |
+| `tests/` | Automated numerical, quiz, and database tests |
 
 ## Tests
 
+Run the complete test suite from the project folder:
+
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+py -m unittest discover -s tests -v
 ```
 
-The numerical and database tests cover known integrals, Simpson's corner counterexample, invalid sample counts, reproducible Monte Carlo sampling, function evaluation counts, and SQLite round trips. Run the complete test suite locally before submission.
+The tests cover known integrals, Simpson's rule at a sharp corner, invalid sample counts, reproducible sampling, evaluation counts, prediction outcomes, quiz scoring and validation, and SQLite persistence. The latest complete test run and desktop regression checks should be performed before submission.
 
-## Experiment details
-
-The calculator uses curated functions on [0, 1] with known analytical integrals. Enter 1–10,000 subdivisions/samples; odd counts omit Simpson's rule. Monte Carlo uses seed 117 for reproducibility, and convergence plots use RMS errors across 20 seeded trials. Timings are individual measurements, not rigorous benchmarks. Equal subdivision counts do not always mean equal computational cost. Gemini's explanations are optional and never replace Python's numerical results.
-
-## Demo video
+## Demonstration video
 
 To be added before submission.
