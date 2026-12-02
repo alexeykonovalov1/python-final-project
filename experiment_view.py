@@ -9,7 +9,9 @@ from experiments import EXAMPLES, METHODS, compare_methods, convergence_study
 from visualization import plot_approximations, plot_convergence, COLORS
 from database import save_experiment
 from gemini import explain_results
-from ui_widgets import PillButton, RoundedCard, BACKGROUND, SURFACE, TEXT
+from gemini_quiz import session_key, forget_session_key
+from table_widgets import RoundedChoice, RoundedEntry, RoundedTable
+from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT
 
 
 class ExperimentView:
@@ -30,12 +32,12 @@ class ExperimentView:
         self.n = tk.StringVar(value="8")
         self.prediction = tk.StringVar(value="No prediction")
         for i, (label, var, values, width) in enumerate((
-            ("Function on [0, 1]",self.function,list(EXAMPLES),18),
-            ("Subintervals / samples",self.n,None,10),
-            ("Predict most accurate",self.prediction,["No prediction",*METHODS],19))):
+            ("Function on [0, 1]",self.function,list(EXAMPLES),160),
+            ("Subintervals / samples",self.n,None,145),
+            ("Predict most accurate",self.prediction,["No prediction",*METHODS],175))):
             ttk.Label(controls,text=label,style="CardMuted.TLabel").grid(row=0,column=i,sticky="w",padx=(0,12))
-            widget = (ttk.Combobox(controls,textvariable=var,values=values,state="readonly",width=width)
-                      if values else ttk.Entry(controls,textvariable=var,width=width))
+            widget = (RoundedChoice(controls,var,values,width=width)
+                      if values else RoundedEntry(controls,var,width=width))
             widget.grid(row=1,column=i,sticky="ew",padx=(0,12),pady=5)
         PillButton(controls,"Compare methods",self.calculate,SURFACE,height=38).grid(row=1,column=3,pady=5)
         controls.columnconfigure(2,weight=1)
@@ -51,11 +53,10 @@ class ExperimentView:
         ttk.Label(results.content,text="Comparison",style="CardTitle.TLabel").pack(anchor="w")
         self.exact = ttk.Label(results.content,style="CardMuted.TLabel")
         self.exact.pack(anchor="w",pady=(3,8))
-        cols = ("method","value","error","evals","time")
-        self.table = ttk.Treeview(results.content,columns=cols,show="headings",height=6)
-        for col,label,width in zip(cols,("Method","Estimate","Abs. error","Evals","µs"),(100,85,85,50,65)):
-            self.table.heading(col,text=label)
-            self.table.column(col,width=width,minwidth=40,anchor="w" if col=="method" else "e")
+        self.table = RoundedTable(results.content,
+                                  ("Method", "Estimate", "Abs. error", "Evals", "µs"),
+                                  (1.45,1.25,1.2,.75,.85),
+                                  alignments=("w","e","e","e","e"), row_height=31)
         self.table.pack(fill="x")
         self.summary = ttk.Label(results.content,style="Card.TLabel",wraplength=420,justify="left")
         self.summary.pack(fill="x",pady=(10,6))
@@ -63,9 +64,15 @@ class ExperimentView:
                                     height=32,selected=False)
         self.ai_button.pack(anchor="w")
         self.ai_button.set_enabled(False)
-        self.explanation = tk.Text(results.content,wrap="word",height=4,width=20,bg=SURFACE,fg=TEXT,
-                                   relief="flat",font=("Segoe UI",10))
-        self.explanation.pack(fill="both",expand=True,pady=(6,0))
+        explanation_frame = ttk.Frame(results.content,style="Card.TFrame")
+        explanation_frame.pack(fill="both",expand=True,pady=(6,0))
+        scroll = RoundedScrollbar(explanation_frame,SURFACE)
+        scroll.pack(side="right",fill="y")
+        self.explanation = tk.Text(explanation_frame,wrap="word",height=4,width=20,bg=SURFACE,fg=TEXT,
+                                   relief="flat",highlightthickness=0,font=("Segoe UI",11),
+                                   yscrollcommand=scroll.set)
+        self.explanation.pack(side="left",fill="both",expand=True)
+        scroll.command = self.explanation.yview
         self.explanation.config(state="disabled")
 
         graphs = RoundedCard(body,BACKGROUND,SURFACE,padding=14)
@@ -99,12 +106,12 @@ class ExperimentView:
         except (ValueError,KeyError,ArithmeticError):
             self.status.config(text="Choose a listed function and an integer n from 1 to 10000.")
             return
-        self.table.delete(*self.table.get_children())
-        for row in rows:
-            self.table.insert("", "end", values=(row["method"],f'{row["approximation"]:.7g}',
-                f'{row["error"]:.3g}',row["evaluations"],f'{row["seconds"]*1e6:.1f}'))
         best = min(r["error"] for r in rows)
         winners = [r["method"] for r in rows if abs(r["error"]-best)<=1e-12]
+        self.table.set_rows([
+            (row["method"], (row["method"], f'{row["approximation"]:.7g}',
+             f'{row["error"]:.3g}', row["evaluations"], f'{row["seconds"]*1e6:.1f}'))
+            for row in rows], highlights=winners)
         self.exact.config(text=f"Exact integral: {exact:.10g}   |   n = {n}")
         prediction = self.prediction.get()
         feedback = "" if prediction=="No prediction" else (
@@ -158,26 +165,36 @@ class ExperimentView:
         """Request optional AI commentary without blocking Tkinter."""
         if self.ai_busy or not self.experiment:
             return
+        key = session_key(self.parent)
+        if not key:
+            return
         self.ai_busy = True
         self.ai_button.set_enabled(False)
         self.set_explanation("Requesting an explanation of the calculated results…")
-        threading.Thread(target=self.fetch_explanation,args=(self.experiment,),daemon=True).start()
+        threading.Thread(target=self.fetch_explanation,args=(self.experiment,key),daemon=True).start()
         self.parent.after(100,self.poll_explanation)
 
-    def fetch_explanation(self,experiment):
+    def fetch_explanation(self,experiment,key):
         """Run the network request in a worker thread."""
         try:
-            self.ai_results.put(explain_results(experiment))
+            self.ai_results.put((True,explain_results(experiment,key)))
+        except ValueError as error:
+            self.ai_results.put((False,str(error)))
         except Exception:
-            self.ai_results.put("Gemini unavailable. Check the local API key, model or connection. Numerical results are unchanged.")
+            self.ai_results.put((False,"Gemini request failed. Check your connection and local configuration."))
 
     def poll_explanation(self):
         """Return the AI response to the GUI thread."""
         try:
-            result = self.ai_results.get_nowait()
+            ok, result = self.ai_results.get_nowait()
         except queue.Empty:
             self.parent.after(100,self.poll_explanation)
             return
         self.ai_busy = False
         self.ai_button.set_enabled(True)
-        self.set_explanation("AI commentary (check against results): "+result)
+        if ok:
+            self.set_explanation("AI explanation\n\n"+result)
+        else:
+            if "API key" in result:
+                forget_session_key()
+            self.set_explanation(result+" Numerical results are unchanged.")
