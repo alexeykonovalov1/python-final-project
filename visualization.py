@@ -24,10 +24,16 @@ def plot_approximations(canvas, experiment):
         """Map an estimate to its horizontal position."""
         return left + (right-left)*(x-lo)/(hi-lo)
 
-    dy = (bottom-top)/len(rows)
-    for i, row in enumerate(rows):
+    by_method = {row["method"]: row for row in rows}
+    dy = (bottom-top)/len(COLORS)
+    for i, method in enumerate(COLORS):
         y = top+(i+.5)*dy
-        canvas.create_text(left-8,y,text=row["method"],anchor="e",fill="#334155")
+        canvas.create_text(left-8,y,text=method,anchor="e",fill="#334155")
+        if method not in by_method:
+            canvas.create_text(left+5,y,text="N/A — requires even n",anchor="w",
+                               fill="#64748b",font=("Segoe UI",9))
+            continue
+        row = by_method[method]
         x0,x1 = sorted((px(0),px(row["approximation"])))
         if x1-x0 >= 1:
             rounded(canvas,x0,y-dy*.28,x1,y+dy*.28,5,fill=COLORS[row["method"]])
