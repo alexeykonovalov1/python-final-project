@@ -232,4 +232,3 @@ def validate_questions(questions, topics, count=5):
 
 
 # TODO: Review AI-generated mathematical answer keys before final submission.
-# TODO: Store completed attempts and individual answers in SQLite.
