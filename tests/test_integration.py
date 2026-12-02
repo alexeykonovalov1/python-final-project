@@ -3,7 +3,7 @@
 
 import unittest
 from integration import *
-from experiments import compare_methods, convergence_study
+from experiments import compare_methods, convergence_study, prediction_summary
 
 
 class TestIntegration(unittest.TestCase):
@@ -49,6 +49,27 @@ class TestIntegration(unittest.TestCase):
         rows = compare_methods(lambda x:x*x,0,1,4,1/3,seed=1)
         self.assertEqual([r["evaluations"] for r in rows],[4,4,4,5,5,4])
         self.assertEqual(len(convergence_study(lambda x:x*x,0,1,[2,4],1/3)),12)
+
+
+class TestPredictions(unittest.TestCase):
+    """Check saved predictions, ties and unavailable methods."""
+
+    def test_prediction_outcomes(self):
+        """Use the same assessment for current and historical experiments."""
+        rows = [{"method": "Left", "error": .1},
+                {"method": "Midpoint", "error": .01},
+                {"method": "Trapezoidal", "error": .01}]
+        for prediction, outcome in (("Left", "Incorrect"), ("Midpoint", "Correct"),
+                                    ("Trapezoidal", "Correct"), ("Simpson", "N/A"),
+                                    ("No prediction", "Not predicted")):
+            with self.subTest(prediction=prediction):
+                self.assertEqual(prediction_summary({"results": rows, "prediction": prediction}),
+                                 (["Midpoint", "Trapezoidal"], outcome))
+
+    def test_missing_prediction(self):
+        """Older records without a prediction must not be marked incorrect."""
+        self.assertEqual(prediction_summary({"results": [{"method": "Left", "error": .1}]}),
+                         (["Left"], "Not predicted"))
 
 
 if __name__ == "__main__":
