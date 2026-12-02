@@ -4,42 +4,47 @@ Due: December 11, 2026, at 11:59 PM.
 
 ## 1. Learn
 
-- [x] Add lessons on six numerical integration methods and their limitations.
+- [x] Add 13 lessons on numerical integration techniques and limitations.
 - [x] Add interactive diagrams and lesson navigation.
-- [ ] Test all lessons locally.
+- [x] Standardize the lesson layout and legends.
+- [ ] Test every lesson and slider on the final desktop version.
 
 ## 2. Quiz and Gemini
 
-- [x] Add a sample question and Python scoring function.
-- [x] Implement Gemini API request and structured response validation.
-- [ ] Verify a live Gemini request with the local API key.
-- [x] Add a five-question offline quiz for each topic group; implement five-question Gemini generation.
+- [x] Implement offline practice and five-question Gemini generation.
 - [x] Organize questions and answers using lists and dictionaries.
-- [ ] Check generated questions and answer keys.
-- [x] Implement quiz navigation, submission, score, and answer review.
-- [x] Handle API errors without freezing the GUI.
-- [ ] Run the scoring and validation tests locally.
+- [x] Validate generated question structure.
+- [x] Implement navigation, scoring, submission, and answer review.
+- [x] Handle API requests without blocking the GUI.
+- [x] Observe Gemini-generated quiz questions and experiment commentary in the desktop application.
+- [ ] Retest both live Gemini features after the final refactor.
+- [ ] Review generated mathematical questions and answer keys.
 
-## 3. SQLite
+## 3. SQLite and History
 
-- [x] Save the selected topic, generated questions and quiz score.
-- [x] Allow users to review saved questions and results in History.
-- [x] Pass three SQLite persistence tests.
+- [x] Save experiments, predictions, quiz questions, answers, and scores.
+- [x] Display saved records and their details.
+- [x] Expand the history list and improve scrolling.
+- [ ] Verify persistence and scrolling in the final version.
 
 ## 4. GUI and numerical calculator
 
-- [x] Create Learn, Experiment, Quiz and History tabs.
-- [x] Connect the five-question quiz to the GUI.
-- [x] Connect History to the GUI.
-- [x] Implement and test the six numerical integration methods (six tests passed).
-- [x] Connect the calculator to the Experiment tab.
-- [x] Add comparison plots, convergence measurements and optional Gemini commentary.
-- [ ] Test the application locally.
+- [x] Implement the four integrated application tabs.
+- [x] Implement the six numerical integration methods.
+- [x] Add seven example functions, method comparisons, and convergence graphs.
+- [x] Add optional Gemini explanations of computed results.
+- [x] Standardize controls and card layouts.
+- [x] Complete conservative code cleanup.
+- [ ] Run the full automated test suite.
+- [ ] Perform a final desktop regression check.
 
 ## 5. Documentation and submission
 
-- [ ] Check header comments in each Python file and docstrings under each function.
-- [ ] Record a short video showing the application working.
-- [ ] Add the video to README.md.
-- [ ] Check that no API keys are committed.
+- [x] Check header comments and function docstrings in all 18 application modules and three test files.
+- [x] Update README with setup, features, code organization, and testing instructions.
+- [x] Update the development notes.
+- [ ] Record a short video demonstrating the application.
+- [ ] Add the video link to README.md.
+- [ ] Check repository history for committed credentials and rotate any exposed API key.
+- [ ] Confirm the professor can access the private repository.
 - [ ] Submit the GitHub repository link.
