@@ -88,6 +88,11 @@ class ExperimentView:
         self.legend = ttk.Label(graphs.content,text="Dashed line = exact integral",style="CardMuted.TLabel",
                                 wraplength=300)
         self.legend.pack(anchor="w")
+        self.color_legend = ttk.Frame(graphs.content,style="Card.TFrame")
+        for i,(name,color) in enumerate(COLORS.items()):
+            tk.Label(self.color_legend,text="●  "+name,bg=SURFACE,fg=color,
+                     font=("Segoe UI",9,"bold"),anchor="w").grid(
+                         row=i//2,column=i%2,sticky="w",padx=(0,12),pady=2)
         self.show_convergence = False
 
     def calculate(self):
@@ -138,9 +143,12 @@ class ExperimentView:
             return
         if self.show_convergence and self.convergence:
             plot_convergence(self.canvas,self.convergence)
-            self.legend.config(text=" | ".join(COLORS)+"\nMonte Carlo: RMS error over 20 seeds; other methods: absolute error.")
+            self.legend.config(text="Monte Carlo: RMS error over 20 seeds; other methods: absolute error.")
+            if not self.color_legend.winfo_manager():
+                self.color_legend.pack(anchor="w",before=self.legend,pady=(3,5))
         else:
             plot_approximations(self.canvas,self.experiment)
+            self.color_legend.pack_forget()
             self.legend.config(text="Dashed line = exact integral")
 
     def toggle_plot(self):
