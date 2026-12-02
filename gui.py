@@ -10,8 +10,8 @@ from experiment_view import ExperimentView
 from history_view import HistoryView
 from ui_widgets import (PillButton, SegmentedNav, RoundedCard, RoundedProgress,
                         RoundedSlider, RoundedScrollbar, BACKGROUND, SURFACE,
-                        HEADER, TEXT, MUTED, ACCENT, ACCENT_HOVER, DARK,
-                        TRACK, CONTROL, CONTROL_HOVER, BORDER)
+                        HEADER, TEXT, MUTED, ACCENT, DARK,
+                        TRACK, CONTROL_HOVER, BORDER)
 
 
 BG = BACKGROUND
@@ -19,7 +19,6 @@ CARD = SURFACE
 NAV = HEADER
 INK = TEXT
 BLUE = ACCENT
-HOVER = ACCENT_HOVER
 
 
 class Window:
@@ -97,37 +96,6 @@ class Window:
                         font=("Segoe UI", 19, "bold"))
         style.configure("Correct.TLabel", background=CARD, foreground="#176344")
         style.configure("Incorrect.TLabel", background=CARD, foreground="#9c3838")
-        style.configure("Primary.TButton", background=BLUE, foreground=CARD,
-                        borderwidth=0, padding=(20, 11), font=("Segoe UI", 11, "bold"))
-        style.map("Primary.TButton",
-                  background=[("disabled", BORDER), ("pressed", DARK), ("active", HOVER)],
-                  foreground=[("disabled", MUTED), ("!disabled", CARD)])
-        style.configure("Secondary.TButton", background=CONTROL, foreground=BLUE,
-                        borderwidth=0, padding=(15, 10))
-        style.map("Secondary.TButton",
-                  background=[("disabled", BG), ("active", NAV)],
-                  foreground=[("disabled", MUTED)])
-        style.configure("Answer.TRadiobutton", background="#f1f6fa",
-                        foreground=INK, padding=(14, 11), font=("Segoe UI", 12))
-        style.map("Answer.TRadiobutton",
-                  background=[("selected", CONTROL_HOVER), ("active", CONTROL)])
-        style.configure("App.TNotebook", background=BG, borderwidth=0,
-                        tabmargins=(0, 0, 0, 10))
-        style.configure("App.TNotebook.Tab", background=TRACK, foreground=MUTED,
-                        padding=(25, 11), font=("Segoe UI", 11, "bold"), borderwidth=0)
-        style.map("App.TNotebook.Tab",
-                  background=[("selected", BLUE), ("active", NAV)],
-                  foreground=[("selected", CARD), ("active", INK)])
-        style.configure("TCombobox", fieldbackground=CARD, padding=7,
-                        selectbackground=CARD, selectforeground=INK)
-        style.map("TCombobox", fieldbackground=[("readonly", CARD)],
-                  foreground=[("readonly", INK)])
-        style.configure("Horizontal.TProgressbar", background=BLUE,
-                        troughcolor=TRACK, borderwidth=0, thickness=5)
-
-    def make_card(self, parent, padding=22):
-        """Create a white panel with consistent internal spacing."""
-        return ttk.Frame(parent, style="Card.TFrame", padding=padding)
 
     def build_learn_tab(self):
         """Build the lesson selector, diagram and scrollable reading card."""
