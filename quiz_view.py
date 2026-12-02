@@ -200,13 +200,19 @@ class QuizView:
             self.next.set_text("Next →")
             self.next.set_enabled(self.index < total-1)
         else:
-            self.status.config(text=f"{self.source} · {self.attempt_scope} · Select one answer per question.")
+            self.status.config(text=f"{self.source} · {self.attempt_scope} · You can skip questions and return before submitting.")
             self.feedback.config(text="", style="CardMuted.TLabel")
             answered = sum(a >= 0 for a in self.answers)
             self.bottom_text.config(text=f"{answered} / {total} answered")
             self.progress.set(answered)
-            self.next.set_text("Submit quiz" if self.index == total-1 else "Next →")
-            self.next.set_enabled(chosen >= 0 and (self.index < total-1 or answered == total))
+            if self.index < total-1:
+                self.next.set_text("Next →")
+            elif answered == total:
+                self.next.set_text("Submit quiz")
+            else:
+                self.next.set_text("Answer remaining")
+                self.feedback.config(text=f"{total-answered} unanswered. Select an answer here or return to a skipped question.")
+            self.next.set_enabled(True)
 
     def choose(self, index):
         """Save an answer; allow changing it before submission."""
@@ -225,10 +231,13 @@ class QuizView:
         if self.busy or not self.questions:
             return
         if self.index < len(self.questions)-1:
-            if self.reviewing or self.answers[self.index] >= 0:
-                self.index += 1
+            self.index += 1
+            self.render_question()
+        elif not self.reviewing:
+            if any(a < 0 for a in self.answers):
+                self.index = self.answers.index(-1)
                 self.render_question()
-        elif not self.reviewing and all(a >= 0 for a in self.answers):
+                return
             score, _ = grade_quiz(self.questions, self.answers)
             saved = True
             try:
