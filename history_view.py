@@ -24,19 +24,24 @@ class HistoryView:
         panel.pack(fill="both",expand=True)
         content = panel.content
         self.status = ttk.Label(content,style="CardMuted.TLabel")
-        self.status.pack(anchor="w",pady=(0,8))
+        content.columnconfigure(0,weight=1)
+        # Give the record list four times the available height of the details pane.
+        content.rowconfigure(1,weight=4,uniform="history_sections")
+        content.rowconfigure(3,weight=1,uniform="history_sections")
+        self.status.grid(row=0,column=0,sticky="w",pady=(0,8))
         self.table = RoundedTable(content,
                                   ("Type", "Function / quiz", "n", "Prediction", "Best method", "Outcome", "Saved (UTC)"),
-                                  (1.0,1.7,.45,1.15,1.3,1.05,1.7), visible_rows=8,
+                                  (1.0,1.7,.45,1.15,1.3,1.05,1.7), visible_rows=12,
                                   row_height=34, on_select=self.show_details, font_size=11)
-        self.table.pack(fill="both",expand=True)
-        ttk.Label(content,text="Details",style="CardTitle.TLabel").pack(anchor="w",pady=(12,6))
+        self.table.grid(row=1,column=0,sticky="nsew")
+        ttk.Label(content,text="Details",style="CardTitle.TLabel").grid(
+            row=2,column=0,sticky="w",pady=(12,6))
         frame = ttk.Frame(content,style="Card.TFrame")
-        frame.pack(fill="both",expand=True)
+        frame.grid(row=3,column=0,sticky="nsew")
         scroll = RoundedScrollbar(frame,SURFACE)
         scroll.pack(side="right",fill="y")
         self.detail = tk.Text(frame,wrap="word",bg=SURFACE,fg=TEXT,relief="flat",
-                              height=5,yscrollcommand=scroll.set,font=("Segoe UI",11))
+                              height=4,yscrollcommand=scroll.set,font=("Segoe UI",11))
         self.detail.pack(side="left",fill="both",expand=True)
         scroll.command = self.detail.yview
         self.detail.tag_configure("heading",font=("Segoe UI",12,"bold"),foreground=ACCENT,spacing3=8)
