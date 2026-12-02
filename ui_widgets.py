@@ -390,6 +390,8 @@ class RoundedScrollbar(tk.Canvas):
         self.command = None
         self.drag_offset = None
         self.hover = False
+        self._paint_signature = None
+        self._thumb_item = None
         self.bind("<Configure>", self.redraw)
         self.bind("<Enter>", lambda e: self.set_hover(True))
         self.bind("<Leave>", lambda e: self.set_hover(False))
@@ -426,17 +428,28 @@ class RoundedScrollbar(tk.Canvas):
 
     def redraw(self, event=None):
         """Draw the quiet track and the thumb; omit them when all text fits."""
-        clear_rounded(self)
         if self.last - self.first >= 0.999999 or self.winfo_height() < 6:
+            if self._paint_signature is not None:
+                clear_rounded(self)
+                self._paint_signature = None
+                self._thumb_item = None
             return
         h = self.winfo_height()
         top, thumb, _ = self.geometry_values()
         left, right = 3, max(4, self.winfo_width()-3)
         radius = (right-left)/2
-        rounded(self, left, 2, right, h-2, radius, fill=TRACK)
         color = ACCENT if self.hover or self.drag_offset is not None else "#8eaac1"
-        rounded(self, left, top, right, top+thumb, radius, fill=color,
-                outline=DARK if self.focus_get() == self else "")
+        outline = DARK if self.focus_get() == self else ""
+        signature = (h,left,right,round(thumb),color,outline)
+        if signature == self._paint_signature and self._thumb_item is not None:
+            self.coords(self._thumb_item,left,round(top))
+            return
+        clear_rounded(self)
+        rounded(self, left, 2, right, h-2, radius, fill=TRACK)
+        self._thumb_item = rounded(self, left, round(top), right,
+                                   round(top)+round(thumb), radius,
+                                   fill=color, outline=outline)
+        self._paint_signature = signature
 
     def set_hover(self, hover):
         """Highlight the thumb while the pointer is over the scrollbar."""
