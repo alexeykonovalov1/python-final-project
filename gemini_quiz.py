@@ -64,8 +64,8 @@ def api_error_message(error):
     return "Gemini request failed. Check your internet connection and configuration."
 
 
-def generate_quiz(scope, api_key=None):
-    """Generate five lesson-based questions using the Google Gen AI SDK."""
+def request_json_text(prompt, schema, api_key=None):
+    """Send a structured request using the shared Gemini configuration."""
     key, model = local_settings()
     key = api_key or key
     if not key:
@@ -74,6 +74,22 @@ def generate_quiz(scope, api_key=None):
         from google import genai
     except ImportError:
         raise ValueError("Install google-genai with pip before using Gemini.") from None
+    try:
+        client = genai.Client(api_key=key)
+        try:
+            response = client.models.generate_content(
+                model=model, contents=prompt,
+                config={"response_mime_type": "application/json",
+                        "response_json_schema": schema})
+        finally:
+            client.close()
+    except Exception as error:
+        raise ValueError(api_error_message(error)) from None
+    return response.text
+
+
+def generate_quiz(scope, api_key=None):
+    """Generate five lesson-based questions using the Google Gen AI SDK."""
     topics = selected_topics(scope)
     material = "\n\n".join(name + "\n" + "\n".join(
         title + ": " + content for title, content in LESSONS[name]["sections"])
@@ -97,22 +113,9 @@ def generate_quiz(scope, api_key=None):
             "correct_index": {"type": "integer", "minimum": 0, "maximum": 3},
             "explanation": {"type": "string"}},
         "required": ["topic", "question", "options", "correct_index", "explanation"]}}
-    # Same client and generate_content call as the Colab lab.
+    response_text = request_json_text(prompt, schema, api_key)
     try:
-        client = genai.Client(api_key=key)
-        try:
-            response = client.models.generate_content(
-                model=model,
-                contents=prompt,
-                config={"response_mime_type": "application/json",
-                        "response_json_schema": schema},
-            )
-        finally:
-            client.close()
-    except Exception as error:
-        raise ValueError(api_error_message(error)) from None
-    try:
-        questions = json.loads(response.text)
+        questions = json.loads(response_text)
     except (TypeError, ValueError):
         raise ValueError("Gemini did not return usable questions. Try again.") from None
     return validate_questions(questions, topics)
