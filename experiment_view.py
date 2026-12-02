@@ -113,16 +113,21 @@ class ExperimentView:
             return
         best = min(r["error"] for r in rows)
         winners = [r["method"] for r in rows if abs(r["error"]-best)<=1e-12]
-        self.table.set_rows([
+        table_rows = [
             (row["method"], (row["method"], f'{row["approximation"]:.7g}',
              f'{row["error"]:.3g}', row["evaluations"], f'{row["seconds"]*1e6:.1f}'))
-            for row in rows], highlights=winners)
+            for row in rows]
+        if n % 2:
+            table_rows.insert(4, ("Simpson", ("Simpson", "N/A", "—", "—", "—")))
+        self.table.set_rows(table_rows, highlights=winners)
         self.exact.config(text=f"Exact integral: {exact:.10g}   |   n = {n}")
         prediction = self.prediction.get()
         feedback = "" if prediction=="No prediction" else (
             " Your prediction matched." if prediction in winners else " Your prediction did not match.")
+        if prediction == "Simpson" and n % 2:
+            feedback = " Prediction not applicable: Simpson requires even n."
         self.summary.config(text="Smallest absolute error: "+", ".join(winners)+"."+feedback)
-        note = "Simpson skipped because n is odd. " if n%2 else ""
+        note = "Simpson: not applicable — requires even n. " if n%2 else ""
         try:
             save_experiment(self.experiment)
             note += "Saved to History."
