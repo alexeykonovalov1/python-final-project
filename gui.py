@@ -163,12 +163,16 @@ class Window:
 
         content = ttk.Frame(self.learn_tab, style="Page.TFrame")
         content.pack(fill="both", expand=True)
-        content.columnconfigure(0, weight=1, minsize=320)
-        content.columnconfigure(1, weight=1)
+        # Equal columns and a fixed gap keep the cards aligned across lessons.
+        content.columnconfigure(0, weight=1, uniform="lesson_cards", minsize=320)
+        content.columnconfigure(1, minsize=12)
+        content.columnconfigure(2, weight=1, uniform="lesson_cards", minsize=320)
         content.rowconfigure(0, weight=1)
 
         reading_card = RoundedCard(content, BG, CARD, padding=16)
-        reading_card.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+        reading_card.grid(row=0, column=0, sticky="nsew")
+        reading_card.configure(width=320, height=300)
+        reading_card.pack_propagate(False)
         reading = reading_card.content
         ttk.Label(reading, text="Explanation", style="CardTitle.TLabel").pack(anchor="w", pady=(0, 8))
         text_frame = ttk.Frame(reading, style="Card.TFrame")
@@ -185,14 +189,17 @@ class Window:
                                        foreground=BLUE, spacing1=9, spacing3=4)
         self.lesson_text.tag_configure("body", spacing3=6)
 
-        diagram_card = RoundedCard(content, BG, CARD, padding=14)
-        diagram_card.grid(row=0, column=1, sticky="nsew")
+        diagram_card = RoundedCard(content, BG, CARD, padding=16)
+        diagram_card.grid(row=0, column=2, sticky="nsew")
+        diagram_card.configure(width=320, height=300)
+        diagram_card.pack_propagate(False)
         diagram = diagram_card.content
         diagram.columnconfigure(0, weight=1)
         diagram.rowconfigure(1, weight=1)
         ttk.Label(diagram, text="Interactive example", style="CardTitle.TLabel").grid(
             row=0, column=0, sticky="w")
-        self.lesson_canvas = tk.Canvas(diagram, width=360, height=242, bg=CARD,
+        # The graph alone absorbs changes in available window height.
+        self.lesson_canvas = tk.Canvas(diagram, width=100, height=100, bg=CARD,
                                        highlightthickness=0)
         self.lesson_canvas.grid(row=1, column=0, sticky="nsew", pady=(8, 4))
         self.lesson_canvas.bind("<Configure>", self.schedule_plot_resize)
@@ -200,24 +207,28 @@ class Window:
         legend = ttk.Frame(diagram, style="Card.TFrame")
         legend.grid(row=2, column=0, sticky="ew", pady=(0, 12))
         legend.columnconfigure(0, weight=1)
-        self.curve_legend = tk.Label(legend, bg=CARD, fg="#2563eb",
+        self.curve_legend = tk.Label(legend, bg=CARD, fg="#2563eb", width=1,
                                      font=("Segoe UI", 11, "bold"), anchor="w")
-        self.curve_legend.grid(row=0, column=0, sticky="w")
-        self.approx_legend = tk.Label(legend, bg=CARD, fg="#ad6414",
+        self.curve_legend.grid(row=0, column=0, sticky="ew")
+        self.approx_legend = tk.Label(legend, bg=CARD, fg="#ad6414", width=1,
                                       font=("Segoe UI", 11, "bold"), anchor="w")
-        self.approx_legend.grid(row=1, column=0, sticky="w")
-        self.n_legend = tk.Label(legend, bg=TRACK, fg=DARK, padx=10, pady=4,
-                                 font=("Segoe UI", 11, "bold"))
+        self.approx_legend.grid(row=1, column=0, sticky="ew")
+        self.n_legend = tk.Label(legend, bg=TRACK, fg=DARK, padx=6, pady=4,
+                                 width=7, font=("Segoe UI", 11, "bold"))
         self.n_legend.grid(row=0, column=1, rowspan=2, sticky="e", padx=(8, 0))
-        self.count_label = ttk.Label(diagram, style="CardMuted.TLabel")
-        self.count_label.grid(row=3, column=0, sticky="w")
+        self.count_label = ttk.Label(diagram, style="CardMuted.TLabel", width=1)
+        self.count_label.grid(row=3, column=0, sticky="ew")
         self.diagram_count = tk.IntVar(value=2)
         self.count_slider = RoundedSlider(diagram, CARD, self.diagram_count,
                                           self.refresh_diagram)
         self.count_slider.grid(row=4, column=0, sticky="ew")
-        self.diagram_tip = ttk.Label(diagram, style="CardMuted.TLabel",
-                                     wraplength=395, justify="left")
+        # Reserve three lines at the bottom even for short tips.
+        self.diagram_tip = tk.Label(diagram, bg=CARD, fg=MUTED,
+                                    font=("Segoe UI", 11), height=3, width=1,
+                                    wraplength=280, justify="left", anchor="nw",
+                                    padx=0, pady=0)
         self.diagram_tip.grid(row=5, column=0, sticky="ew", pady=(6, 0))
+        self.diagram_tip.bind("<Configure>", self.resize_diagram_tip)
 
         navigation = ttk.Frame(self.learn_tab, style="Page.TFrame")
         navigation.pack(fill="x", pady=(12, 0))
@@ -292,6 +303,10 @@ class Window:
         self.previous_lesson.set_enabled(index != 0)
         self.next_lesson.set_enabled(index != len(LESSONS) - 1)
 
+    def resize_diagram_tip(self, event):
+        """Wrap the bottom tip to the card without changing its height."""
+        self.diagram_tip.config(wraplength=max(1, event.width-4))
+
     def schedule_plot_resize(self, event=None):
         """Debounce graph redraws while the window is being resized."""
         if self.plot_resize_job is not None:
@@ -312,14 +327,11 @@ class Window:
             n = initial
         draw_lesson(self.lesson_canvas, topic, n)
         curve_label, approximation, count = diagram_legend(topic, n)
-        self.curve_legend.config(text="━  " + curve_label)
-        self.approx_legend.config(text="■  " + approximation,
+        self.curve_legend.config(text="●  " + curve_label)
+        self.approx_legend.config(text="●  " + approximation,
                                   fg="#2465a3" if topic == "curve" else "#ad6414")
-        self.n_legend.config(text=count)
-        if count:
-            self.n_legend.grid()
-        else:
-            self.n_legend.grid_remove()
+        # Keep the badge's space reserved even in the introductory lesson.
+        self.n_legend.config(text=count, bg=TRACK if count else CARD)
         tips = {
             "curve": "The function and integration interval stay fixed.",
             "left": "Increase n: thinner rectangles reduce underestimation for this increasing curve.",
