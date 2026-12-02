@@ -11,7 +11,7 @@ from database import save_experiment
 from gemini import explain_results
 from gemini_quiz import session_key, forget_session_key
 from table_widgets import RoundedChoice, RoundedEntry, RoundedTable
-from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT
+from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT
 
 
 class ExperimentView:
@@ -70,9 +70,13 @@ class ExperimentView:
         scroll.pack(side="right",fill="y")
         self.explanation = tk.Text(explanation_frame,wrap="word",height=4,width=20,bg=SURFACE,fg=TEXT,
                                    relief="flat",highlightthickness=0,font=("Segoe UI",11),
+                                   padx=4,pady=5,spacing1=1,spacing3=5,
                                    yscrollcommand=scroll.set)
         self.explanation.pack(side="left",fill="both",expand=True)
         scroll.command = self.explanation.yview
+        self.explanation.tag_configure("ai_heading", font=("Segoe UI",12,"bold"),
+                                       foreground=ACCENT, spacing1=7, spacing3=4)
+        self.explanation.tag_configure("ai_body", spacing1=2, spacing3=6)
         self.explanation.config(state="disabled")
 
         graphs = RoundedCard(body,BACKGROUND,SURFACE,padding=14)
@@ -173,7 +177,11 @@ class ExperimentView:
         """Update the read-only explanation field."""
         self.explanation.config(state="normal")
         self.explanation.delete("1.0","end")
-        self.explanation.insert("end",text)
+        headings = {"AI explanation", "What happened", "Why it happened", "Key takeaway"}
+        for line in text.splitlines():
+            tag = "ai_heading" if line in headings else "ai_body"
+            self.explanation.insert("end",line+"\n",tag)
+        self.explanation.yview_moveto(0)
         self.explanation.config(state="disabled")
 
     def request_explanation(self):
