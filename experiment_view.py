@@ -11,7 +11,7 @@ from database import save_experiment
 from gemini import explain_results
 from gemini_quiz import session_key, forget_session_key
 from table_widgets import RoundedChoice, RoundedEntry, RoundedTable
-from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT
+from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT, MUTED
 
 
 class ExperimentView:
@@ -41,25 +41,39 @@ class ExperimentView:
             widget.grid(row=1,column=i,sticky="ew",padx=(0,12),pady=5)
         PillButton(controls,"Compare methods",self.calculate,SURFACE,height=38).grid(row=1,column=3,pady=5)
         controls.columnconfigure(2,weight=1)
-        self.status = ttk.Label(controls,style="CardMuted.TLabel",wraplength=850)
-        self.status.grid(row=2,column=0,columnspan=4,sticky="w")
+        # Reserve the same height for the status before and after comparison.
+        self.status = tk.Label(controls,bg=SURFACE,fg=MUTED,font=("Segoe UI",11),
+                               height=2,width=1,wraplength=700,justify="left",
+                               anchor="nw",padx=0,pady=0,
+                               text="Choose a function and compare the methods.")
+        self.status.grid(row=2,column=0,columnspan=4,sticky="ew")
+        self.status.bind("<Configure>",self.wrap_label)
         body = ttk.Frame(parent,style="Page.TFrame")
         body.pack(fill="both",expand=True)
-        body.columnconfigure(0,weight=3)
-        body.columnconfigure(1,weight=2)
+        # Fixed 3:2 proportions with a separate gap. Child text cannot resize cards.
+        body.columnconfigure(0,weight=3,uniform="experiment_cards",minsize=360)
+        body.columnconfigure(1,minsize=10)
+        body.columnconfigure(2,weight=2,uniform="experiment_cards",minsize=240)
         body.rowconfigure(0,weight=1)
         results = RoundedCard(body,BACKGROUND,SURFACE,padding=14)
-        results.grid(row=0,column=0,sticky="nsew",padx=(0,10))
+        results.grid(row=0,column=0,sticky="nsew")
+        results.configure(width=360,height=300)
+        results.pack_propagate(False)
         ttk.Label(results.content,text="Comparison",style="CardTitle.TLabel").pack(anchor="w")
-        self.exact = ttk.Label(results.content,style="CardMuted.TLabel")
-        self.exact.pack(anchor="w",pady=(3,8))
+        self.exact = ttk.Label(results.content,style="CardMuted.TLabel",
+                               text="Exact integral: —   |   n = —")
+        self.exact.pack(fill="x",pady=(3,8))
         self.table = RoundedTable(results.content,
                                   ("Method", "Estimate", "Abs. error", "Evals", "µs"),
                                   (1.45,1.25,1.2,.75,.85),
                                   alignments=("w","e","e","e","e"), row_height=31)
         self.table.pack(fill="x")
-        self.summary = ttk.Label(results.content,style="Card.TLabel",wraplength=420,justify="left")
-        self.summary.pack(fill="x",pady=(10,6))
+        self.summary = tk.Label(results.content,bg=SURFACE,fg=TEXT,font=("Segoe UI",11),
+                                height=3,width=1,wraplength=420,justify="left",
+                                anchor="nw",padx=0,pady=0,
+                                text="Compare methods to see the most accurate result.")
+        self.summary.pack(fill="x",pady=(6,4))
+        self.summary.bind("<Configure>",self.wrap_label)
         self.ai_button = PillButton(results.content,"Explain with Gemini",self.request_explanation,SURFACE,
                                     height=32,selected=False)
         self.ai_button.pack(anchor="w")
@@ -80,24 +94,38 @@ class ExperimentView:
         self.explanation.config(state="disabled")
 
         graphs = RoundedCard(body,BACKGROUND,SURFACE,padding=14)
-        graphs.grid(row=0,column=1,sticky="nsew")
-        ttk.Label(graphs.content,text="Numerical results",style="CardTitle.TLabel").pack(anchor="w")
-        self.canvas = tk.Canvas(graphs.content,bg=SURFACE,highlightthickness=0,width=300,height=180)
-        self.canvas.pack(fill="both",expand=True)
+        graphs.grid(row=0,column=2,sticky="nsew")
+        graphs.configure(width=240,height=300)
+        graphs.pack_propagate(False)
+        graph = graphs.content
+        graph.columnconfigure(0,weight=1)
+        graph.rowconfigure(1,weight=1)
+        ttk.Label(graph,text="Numerical results",style="CardTitle.TLabel").grid(
+            row=0,column=0,sticky="w")
+        self.canvas = tk.Canvas(graph,bg=SURFACE,highlightthickness=0,width=100,height=100)
+        self.canvas.grid(row=1,column=0,sticky="nsew",pady=(4,4))
         self.canvas.bind("<Configure>",lambda event:self.redraw())
-        self.plot_button = PillButton(graphs.content,"Show convergence",self.toggle_plot,SURFACE,
-                                      height=32,selected=False)
-        self.plot_button.pack(anchor="w",pady=5)
+        self.plot_button = PillButton(graph,"Show convergence",self.toggle_plot,SURFACE,
+                                      height=32,width=190,selected=False)
+        self.plot_button.grid(row=2,column=0,sticky="w",pady=(2,4))
         self.plot_button.set_enabled(False)
-        self.legend = ttk.Label(graphs.content,text="Dashed line = exact integral",style="CardMuted.TLabel",
-                                wraplength=300)
-        self.legend.pack(anchor="w")
-        self.color_legend = ttk.Frame(graphs.content,style="Card.TFrame")
+        # The same circle legend is useful for both views and never shifts the plot.
+        self.color_legend = ttk.Frame(graph,style="Card.TFrame")
+        self.color_legend.grid(row=3,column=0,sticky="ew")
         for i,(name,color) in enumerate(COLORS.items()):
             tk.Label(self.color_legend,text="●  "+name,bg=SURFACE,fg=color,
                      font=("Segoe UI",9,"bold"),anchor="w").grid(
-                         row=i//2,column=i%2,sticky="w",padx=(0,12),pady=2)
+                         row=i//2,column=i%2,sticky="w",padx=(0,12),pady=1)
+        self.legend = tk.Label(graph,bg=SURFACE,fg=MUTED,font=("Segoe UI",10),
+                               text="Dashed line = exact integral",height=3,width=1,
+                               wraplength=250,justify="left",anchor="nw",padx=0,pady=0)
+        self.legend.grid(row=4,column=0,sticky="ew",pady=(3,0))
+        self.legend.bind("<Configure>",self.wrap_label)
         self.show_convergence = False
+
+    def wrap_label(self,event):
+        """Wrap fixed-height text to the available width on window resize."""
+        event.widget.config(wraplength=max(1,event.width-4))
 
     def calculate(self):
         """Calculate and save one comparison, including the prediction."""
@@ -151,15 +179,17 @@ class ExperimentView:
     def redraw(self):
         """Redraw the selected plot after resizing."""
         if not self.experiment:
+            self.canvas.delete("all")
+            self.canvas.create_text(self.canvas.winfo_width()/2,self.canvas.winfo_height()/2,
+                                    text="Compare methods to display results",
+                                    fill=MUTED,font=("Segoe UI",11),
+                                    width=max(1,self.canvas.winfo_width()-16))
             return
         if self.show_convergence and self.convergence:
             plot_convergence(self.canvas,self.convergence)
             self.legend.config(text="Monte Carlo: RMS error over 20 seeds; other methods: absolute error.")
-            if not self.color_legend.winfo_manager():
-                self.color_legend.pack(anchor="w",before=self.legend,pady=(3,5))
         else:
             plot_approximations(self.canvas,self.experiment)
-            self.color_legend.pack_forget()
             self.legend.config(text="Dashed line = exact integral")
 
     def toggle_plot(self):
