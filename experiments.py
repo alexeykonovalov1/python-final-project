@@ -52,7 +52,8 @@ def convergence_study(f, a, b, sample_sizes, exact_value):
     for n in sample_sizes:
         for row in compare_methods(f, a, b, n, exact_value, seed=0):
             if row["method"] == "Monte Carlo":
-                errors = [monte_carlo(f,a,b,n,seed=i)-exact_value for i in range(20)]
+                errors = [row["approximation"] - exact_value]
+                errors.extend(monte_carlo(f,a,b,n,seed=i)-exact_value for i in range(1,20))
                 row["error"] = math.sqrt(math.fsum(e*e for e in errors)/len(errors))
                 row["error_type"] = "RMS (20 trials)"
             else:
@@ -68,7 +69,8 @@ def prediction_summary(experiment):
     if not rows:
         return [], "Unavailable"
     best = min(row["error"] for row in rows)
-    winners = [row["method"] for row in rows if abs(row["error"] - best) <= 1e-12]
+    tolerance = max(1e-15, best * 1e-9)
+    winners = [row["method"] for row in rows if abs(row["error"] - best) <= tolerance]
     if prediction == "No prediction":
         outcome = "Not predicted"
     elif prediction not in {row["method"] for row in rows}:
