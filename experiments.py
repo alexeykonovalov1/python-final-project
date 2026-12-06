@@ -38,7 +38,10 @@ def compare_methods(f, a, b, n, exact_value, seed=None):
             return f(x)
 
         start = perf_counter()
-        value = method(counted, a, b, n, seed=seed) if name == "Monte Carlo" else method(counted, a, b, n)
+        if name == "Monte Carlo":
+            value = method(counted, a, b, n, seed=seed)
+        else:
+            value = method(counted, a, b, n)
         seconds = perf_counter() - start
         rows.append({"method": name, "n": n, "approximation": value,
                      "error": abs(value-exact_value), "seconds": seconds,
@@ -53,8 +56,13 @@ def convergence_study(f, a, b, sample_sizes, exact_value):
         for row in compare_methods(f, a, b, n, exact_value, seed=0):
             if row["method"] == "Monte Carlo":
                 errors = [row["approximation"] - exact_value]
-                errors.extend(monte_carlo(f,a,b,n,seed=i)-exact_value for i in range(1,20))
-                row["error"] = math.sqrt(math.fsum(e*e for e in errors)/len(errors))
+                for i in range(1, 20):
+                    estimate = monte_carlo(f, a, b, n, seed=i)
+                    errors.append(estimate - exact_value)
+                squared_errors = []
+                for error in errors:
+                    squared_errors.append(error ** 2)
+                row["error"] = math.sqrt(math.fsum(squared_errors) / len(errors))
                 row["error_type"] = "RMS (20 trials)"
             else:
                 row["error_type"] = "absolute"
@@ -70,7 +78,10 @@ def prediction_summary(experiment):
         return [], "Unavailable"
     best = min(row["error"] for row in rows)
     tolerance = max(1e-15, best * 1e-9)
-    winners = [row["method"] for row in rows if abs(row["error"] - best) <= tolerance]
+    winners = []
+    for row in rows:
+        if abs(row["error"] - best) <= tolerance:
+            winners.append(row["method"])
     if prediction == "No prediction":
         outcome = "Not predicted"
     elif prediction not in {row["method"] for row in rows}:
