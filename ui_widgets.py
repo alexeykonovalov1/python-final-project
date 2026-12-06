@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Rounded Tkinter controls used by the desktop interface.
 
 from PIL import Image, ImageDraw, ImageTk

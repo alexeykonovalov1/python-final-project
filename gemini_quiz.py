@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Gemini quiz generation using the same Google Gen AI SDK as Homework 14.
 
 import json

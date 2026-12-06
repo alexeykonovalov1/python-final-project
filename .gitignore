@@ -222,7 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Numerical Integration Lab — local secrets and data
+# Numerical Integration Lab - local secrets and data
 .env.*
 !.env.example
 *.db

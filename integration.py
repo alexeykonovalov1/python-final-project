@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Six numerical integration methods implemented without external solvers.
 
 import math

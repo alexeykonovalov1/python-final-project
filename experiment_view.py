@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Numerical calculator, predictions, convergence graphs and saved results.
 
 import tkinter as tk
@@ -61,7 +61,7 @@ class ExperimentView:
         results.pack_propagate(False)
         ttk.Label(results.content,text="Comparison",style="CardTitle.TLabel").pack(anchor="w")
         self.exact = ttk.Label(results.content,style="CardMuted.TLabel",
-                               text="Exact integral: —   |   n = —")
+                               text="Exact integral: -   |   n = -")
         self.exact.pack(fill="x",pady=(3,8))
         self.table = RoundedTable(results.content,
                                   ("Method", "Estimate", "Abs. error", "Evals", "µs"),
@@ -165,7 +165,7 @@ class ExperimentView:
              f'{row["error"]:.3g}', row["evaluations"], f'{row["seconds"]*1e6:.1f}'))
             for row in rows]
         if n % 2:
-            table_rows.insert(4, ("Simpson", ("Simpson", "N/A", "—", "—", "—")))
+            table_rows.insert(4, ("Simpson", ("Simpson", "N/A", "-", "-", "-")))
         self.table.set_rows(table_rows, highlights=winners)
         self.exact.config(text=f"Exact integral: {exact:.10g}   |   n = {n}")
         prediction = self.prediction.get()
@@ -175,7 +175,7 @@ class ExperimentView:
         if prediction == "Simpson" and n % 2:
             feedback = " Prediction not applicable: Simpson requires even n."
         self.summary.config(text="Smallest absolute error: "+", ".join(winners)+"."+feedback)
-        note = "Simpson: not applicable — requires even n. " if n%2 else ""
+        note = "Simpson: not applicable - requires even n. " if n%2 else ""
         try:
             save_experiment(self.experiment)
             note += "Saved to History."

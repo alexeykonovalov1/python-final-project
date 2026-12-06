@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Tkinter learning, experiment, quiz and history screens.
 
 import tkinter as tk

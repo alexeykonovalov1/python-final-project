@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Saved experiment and quiz review.
 
 import tkinter as tk
@@ -69,10 +69,10 @@ class HistoryView:
                 winners, outcome = prediction_summary(r)
                 prediction = r.get("prediction") or "No prediction"
                 values = (kind, r["function"], r["n"],
-                          "—" if prediction == "No prediction" else prediction,
-                          ", ".join(winners) or "—", outcome, r["created_at"])
+                          "-" if prediction == "No prediction" else prediction,
+                          ", ".join(winners) or "-", outcome, r["created_at"])
             else:
-                values = (kind, r["topic"], "—", "—", "—",
+                values = (kind, r["topic"], "-", "-", "-",
                           f"{r['score']}/{len(r['questions'])}", r["created_at"])
             table_rows.append((key,values))
         self.table.set_rows(table_rows)

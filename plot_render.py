@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Draw lesson graphs with Pillow and display them on a Tkinter canvas.
 
 import math

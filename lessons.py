@@ -1,8 +1,8 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Two-part conceptual curriculum for the later quiz.
 
-PART_ONE = "Part I — Integration techniques"
-PART_TWO = "Part II — Limitations and exceptional cases"
+PART_ONE = "Part I - Integration techniques"
+PART_TWO = "Part II - Limitations and exceptional cases"
 
 LESSONS = {
     "01. Foundations": {

@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Shared-style quiz interface, offline practice and Gemini generation.
 
 import queue

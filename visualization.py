@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Tkinter canvas visualizations for experiment results.
 
 import math
@@ -31,7 +31,7 @@ def plot_approximations(canvas, experiment):
         y = top+(i+.5)*dy
         canvas.create_text(left-8,y,text=method,anchor="e",fill="#334155")
         if method not in by_method:
-            canvas.create_text(left+5,y,text="N/A — requires even n",anchor="w",
+            canvas.create_text(left+5,y,text="N/A - requires even n",anchor="w",
                                fill="#64748b",font=("Segoe UI",9))
             continue
         row = by_method[method]

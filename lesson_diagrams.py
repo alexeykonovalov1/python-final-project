@@ -1,4 +1,4 @@
-# CIS-117 Final Project — Numerical Integration Lab
+# CIS-117 Final Project - Numerical Integration Lab
 # Interactive geometry for fixed teaching examples, not numerical solvers.
 
 import math
