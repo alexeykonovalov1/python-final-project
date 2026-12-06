@@ -104,7 +104,8 @@ class ExperimentView:
             row=0,column=0,sticky="w")
         self.canvas = tk.Canvas(graph,bg=SURFACE,highlightthickness=0,width=100,height=100)
         self.canvas.grid(row=1,column=0,sticky="nsew",pady=(4,4))
-        self.canvas.bind("<Configure>",lambda event:self.redraw())
+        self.resize_job = None
+        self.canvas.bind("<Configure>",self.schedule_redraw)
         self.plot_button = PillButton(graph,"Show convergence",self.toggle_plot,SURFACE,
                                       height=32,width=190,selected=False)
         self.plot_button.grid(row=2,column=0,sticky="w",pady=(2,4))
@@ -125,7 +126,20 @@ class ExperimentView:
 
     def wrap_label(self,event):
         """Wrap fixed-height text to the available width on window resize."""
-        event.widget.config(wraplength=max(1,event.width-4))
+        width = max(1,event.width-4)
+        if int(event.widget.cget("wraplength")) != width:
+            event.widget.config(wraplength=width)
+
+    def schedule_redraw(self,event=None):
+        """Coalesce consecutive canvas resize events."""
+        if self.resize_job is not None:
+            self.parent.after_cancel(self.resize_job)
+        self.resize_job = self.parent.after(80,self.finish_resize)
+
+    def finish_resize(self):
+        """Draw once after resizing settles."""
+        self.resize_job = None
+        self.redraw()
 
     def calculate(self):
         """Calculate and save one comparison, including the prediction."""
@@ -178,6 +192,8 @@ class ExperimentView:
 
     def redraw(self):
         """Redraw the selected plot after resizing."""
+        if self.canvas.winfo_width() <= 1 or self.canvas.winfo_height() <= 1:
+            return
         if not self.experiment:
             self.canvas.delete("all")
             self.canvas.create_text(self.canvas.winfo_width()/2,self.canvas.winfo_height()/2,
