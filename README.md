@@ -4,14 +4,14 @@ CIS-117 Python Programming
 Fall 2026  
 Alexey Konovalov
 
-A Python desktop application for learning numerical integration through interactive lessons, experiments, and quizzes.
+I built this app for my CIS-117 final project to help students learn and practice numerical integration.
 
 ## Features
 
-- **Learn:** 13 lessons covering Riemann sums, the trapezoidal rule, Simpson's rule, Monte Carlo integration, and their limitations. Interactive diagrams show how changing the sample count affects an approximation.
-- **Experiment:** Compare six methods on seven functions with known exact integrals. Predict the most accurate method, compare errors and evaluation counts, view convergence graphs, and request Gemini explanations.
-- **Quiz:** Choose a lesson group and practice with five offline questions or five newly generated Gemini questions. Python scores answers and displays corrections and explanations.
-- **History:** Review experiments, predictions, numerical results, and completed quizzes saved in a local SQLite database.
+- **Learn:** 13 lessons with interactive graphs.
+- **Experiment:** Compare six integration methods, make predictions, and see how the error changes with more subdivisions.
+- **Quiz:** Practice with built-in questions or generate new ones with Gemini.
+- **History:** View past experiments and quiz results saved in SQLite.
 
 ## Run the application
 
