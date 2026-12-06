@@ -78,7 +78,7 @@ Run the complete test suite from the project folder:
 py -m unittest discover -s tests -v
 ```
 
-The tests cover known integrals, Simpson's rule at a sharp corner, invalid sample counts, reproducible sampling, evaluation counts, prediction outcomes, quiz scoring and validation, and SQLite persistence. The latest complete test run and desktop regression checks should be performed before submission.
+The tests cover known integrals, Simpson's rule at a sharp corner, invalid sample counts, reproducible sampling, evaluation counts, prediction outcomes, quiz scoring and validation, and SQLite persistence.
 
 ## Demonstration video
 
