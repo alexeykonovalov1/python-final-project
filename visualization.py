@@ -3,6 +3,7 @@
 
 import math
 from ui_widgets import rounded, clear_rounded
+from plot_render import SmoothPlot
 
 COLORS = {"Left":"#2563eb","Right":"#d97706","Midpoint":"#16836c",
           "Trapezoidal":"#8b5cf6","Simpson":"#dc4664","Monte Carlo":"#475569"}
@@ -51,6 +52,7 @@ def plot_convergence(canvas, results):
         return
     w = max(canvas.winfo_width(), 300)
     h = max(canvas.winfo_height(), 170)
+    plot = SmoothPlot(canvas, w, h)
     left,right,top,bottom = 58,w-22,18,h-36
     positive = [r["error"] for r in results if r["error"] > 0]
     floor = min(min(positive, default=1e-12)/10, 1e-12)
@@ -66,21 +68,22 @@ def plot_convergence(canvas, results):
         return (left+(right-left)*(math.log10(n)-xmin)/(xmax-xmin),
                 bottom-(bottom-top)*(math.log10(max(error,floor))-low)/(high-low))
 
-    canvas.create_line(left,top,left,bottom,right,bottom,fill="#64748b")
+    plot.create_line(left,top,left,bottom,right,bottom,fill="#64748b")
     step = max(1,math.ceil((high-low)/5))
     for exponent in range(low,high+1,step):
         _,y = point(ns[0],10**exponent)
-        canvas.create_line(left,y,right,y,fill="#e2e8f0")
-        canvas.create_text(left-5,y,text=f"1e{exponent}",anchor="e",fill="#64748b")
+        plot.create_line(left,y,right,y,fill="#e2e8f0")
+        plot.create_text(left-5,y,text=f"1e{exponent}",anchor="e",fill="#64748b")
     for n in ns:
         x,_ = point(n,floor)
-        canvas.create_text(x,bottom+10,text=str(n),fill="#64748b")
+        plot.create_text(x,bottom+10,text=str(n),fill="#64748b")
     for name,color in COLORS.items():
         series = sorted((r for r in results if r["method"] == name),key=lambda r:r["n"])
         coords = [point(r["n"],r["error"]) for r in series]
         if len(coords)>1:
-            canvas.create_line(*[v for p in coords for v in p],fill=color,width=2)
+            plot.create_line(*[v for p in coords for v in p],fill=color,width=2)
         for x,y in coords:
-            canvas.create_oval(x-2,y-2,x+2,y+2,fill=color,outline="")
-    canvas.create_text((left+right)/2,h-8,text="n (log scale); zero errors at plot floor",
+            plot.create_oval(x-2,y-2,x+2,y+2,fill=color,outline="")
+    plot.create_text((left+right)/2,h-8,text="n (log scale); zero errors at plot floor",
                        fill="#64748b",font=("Segoe UI",9))
+    plot.finish()
