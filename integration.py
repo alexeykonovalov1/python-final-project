@@ -51,4 +51,6 @@ def monte_carlo(f, a, b, n, seed=None):
     """Estimate the integral by uniform random sampling."""
     h = _step(a, b, n)
     rng = random.Random(seed)
-    return h * math.fsum(f(rng.uniform(a,b)) for _ in range(n))
+    width = b - a
+    rand = rng.random
+    return h * math.fsum(f(a + width * rand()) for _ in range(n))
