@@ -66,6 +66,13 @@ class TestPredictions(unittest.TestCase):
                 self.assertEqual(prediction_summary({"results": rows, "prediction": prediction}),
                                  (["Midpoint", "Trapezoidal"], outcome))
 
+    def test_near_exact_simpson_not_tied_with_midpoint(self):
+        """Distinguish genuinely smaller errors at large n."""
+        for f, exact in ((lambda x:x*x, 1/3), (lambda x:x**3, 1/4)):
+            rows = compare_methods(f,0,1,10000,exact,seed=117)
+            self.assertEqual(prediction_summary({"results":rows,"prediction":"Simpson"}),
+                             (["Simpson"],"Correct"))
+
     def test_missing_prediction(self):
         """Older records without a prediction must not be marked incorrect."""
         self.assertEqual(prediction_summary({"results": [{"method": "Left", "error": .1}]}),
