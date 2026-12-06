@@ -273,7 +273,9 @@ class Window:
 
     def resize_diagram_tip(self, event):
         """Wrap the bottom tip to the card without changing its height."""
-        self.diagram_tip.config(wraplength=max(1, event.width-4))
+        width = max(1, event.width-4)
+        if int(self.diagram_tip.cget("wraplength")) != width:
+            self.diagram_tip.config(wraplength=width)
 
     def schedule_plot_resize(self, event=None):
         """Debounce graph redraws while the window is being resized."""
@@ -293,7 +295,8 @@ class Window:
         n = self.diagram_count.get()
         if not minimum <= n <= maximum or (n - minimum) % step:
             n = initial
-        draw_lesson(self.lesson_canvas, topic, n)
+        if self.lesson_canvas.winfo_width() > 1 and self.lesson_canvas.winfo_height() > 1:
+            draw_lesson(self.lesson_canvas, topic, n)
         curve_label, approximation, count = diagram_legend(topic, n)
         self.curve_legend.config(text="●  " + curve_label)
         self.approx_legend.config(text="●  " + approximation,
