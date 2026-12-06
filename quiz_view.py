@@ -10,8 +10,8 @@ from quiz import offline_quiz, grade_quiz
 from database import save_quiz_attempt
 from gemini_quiz import generate_quiz, session_key, forget_session_key
 from ui_widgets import (PillButton, RoundedCard, RoundedProgress,
-                        BACKGROUND, SURFACE, TEXT, MUTED, ACCENT,
-                        DARK, CONTROL, TRACK)
+                        BACKGROUND, SURFACE,
+                        DARK)
 
 
 class QuizView:
@@ -26,7 +26,6 @@ class QuizView:
         self.index = 0
         self.reviewing = False
         self.busy = False
-        self.api_key = None
         self.results = queue.Queue()
 
         ttk.Label(parent, text="Quiz: Numerical integration",
@@ -95,8 +94,9 @@ class QuizView:
     def resize_text(self, event):
         """Keep the question and explanation within the content card."""
         width = max(100, event.width - 10)
-        self.question_text.config(wraplength=width)
-        self.feedback.config(wraplength=width)
+        if int(self.question_text.cget("wraplength")) != width:
+            self.question_text.config(wraplength=width)
+            self.feedback.config(wraplength=width)
 
     def set_scope(self, name):
         """Select the lesson group for the next quiz."""
@@ -121,15 +121,15 @@ class QuizView:
         if mode == "Offline":
             self.load_questions(offline_quiz(self.scope), mode)
             return
-        self.api_key = session_key(self.parent)
-        if not self.api_key:
+        api_key = session_key(self.parent)
+        if not api_key:
             return
         self.busy = True
         self.status.config(text="Generating five questions with Gemini…")
         for button in [self.offline_button, self.ai_button, *self.scope_buttons.values(),
                        self.previous, self.next, *self.options]:
             button.set_enabled(False)
-        threading.Thread(target=self.request_questions, args=(self.scope, self.api_key),
+        threading.Thread(target=self.request_questions, args=(self.scope, api_key),
                          daemon=True).start()
         self.parent.after(100, self.poll_results)
 
@@ -154,7 +154,6 @@ class QuizView:
         if ok:
             self.load_questions(data, "Gemini")
         else:
-            self.api_key = None
             if "API key" in data:
                 forget_session_key()
             if self.questions:
@@ -172,7 +171,8 @@ class QuizView:
         self.index = 0
         self.reviewing = False
         for button in self.options:
-            button.pack(fill="x", pady=3, before=self.feedback)
+            if not button.winfo_manager():
+                button.pack(fill="x", pady=3, before=self.feedback)
         self.render_question()
 
     def render_question(self):
