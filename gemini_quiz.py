@@ -3,7 +3,7 @@
 
 import json
 import os
-from pathlib import Path
+from config import ENV_PATH
 
 from lessons import LESSONS
 from quiz import selected_topics, validate_questions
@@ -12,9 +12,11 @@ from quiz import selected_topics, validate_questions
 def local_settings():
     """Read local .env settings without exposing or committing the key."""
     settings = {}
-    path = Path(__file__).with_name(".env")
+    path = ENV_PATH
     if path.is_file():
         for line in path.read_text(encoding="utf-8-sig").splitlines():
+            if line.lstrip().startswith("#"):
+                continue
             name, sep, value = line.partition("=")
             if sep and name.strip() in ("GEMINI_API_KEY", "GEMINI_MODEL"):
                 settings[name.strip()] = value.strip().strip('"').strip("'")
