@@ -46,7 +46,8 @@ class HistoryView:
         scroll.command = self.detail.yview
         self.detail.tag_configure("heading",font=("Segoe UI",12,"bold"),foreground=ACCENT,spacing3=8)
         self.detail.config(state="disabled")
-        self.refresh()
+        self.status.config(text="Open History to load saved results.")
+        self.set_detail("Select a saved result to review its details.")
 
     def refresh(self):
         """Reload saved records from the local database."""
@@ -61,7 +62,7 @@ class HistoryView:
             return
         rows = [("Experiment",r) for r in experiments]+[("Quiz",r) for r in quizzes]
         table_rows = []
-        for kind,r in sorted(rows,key=lambda item:item[1]["created_at"],reverse=True):
+        for kind,r in sorted(rows,key=lambda item:(item[1]["created_at"], item[1]["id"], item[0]),reverse=True):
             key = f"{kind}-{r['id']}"
             self.records[key] = (kind,r)
             if kind == "Experiment":
@@ -108,6 +109,7 @@ class HistoryView:
             lines = [f"{r['topic']} · {r['difficulty']} · Score: {r['score']}/{len(r['questions'])}",""]
             for i,(q,answer) in enumerate(zip(r["questions"],r["answers"]),1):
                 correct = q["correct_index"]
-                lines.extend([f"{i}. {q['question']}",f"Your answer: {q['options'][answer]}",
+                selected = q["options"][answer] if type(answer) is int and 0 <= answer < len(q["options"]) else "Unanswered"
+                lines.extend([f"{i}. {q['question']}",f"Your answer: {selected}",
                               f"Correct answer: {q['options'][correct]}",q["explanation"],""])
         self.set_detail("\n".join(lines))
