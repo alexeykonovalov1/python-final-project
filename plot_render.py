@@ -20,14 +20,18 @@ class SmoothPlot:
         self.w, self.h = width * self.scale, height * self.scale
         self.colors = []
         self.color_ids = {}
+        self._color_rows = []
+        self.min_y, self.max_y = self.h, -1
         background = self.color(canvas.cget("bg"))
         self.pixels = bytearray([background]) * (self.w * self.h)
+        self.background_row = b"\x00" + bytes(self.colors[background]) * width
 
     def color(self, value):
         """Convert a Tk color to a compact palette index."""
         if value not in self.color_ids:
             self.color_ids[value] = len(self.colors)
             self.colors.append(tuple(v // 257 for v in self.canvas.winfo_rgb(value)))
+            self._color_rows.append(memoryview(bytes([self.color_ids[value]]) * self.w))
         return self.color_ids[value]
 
     def span(self, y, left, right, color):
@@ -36,31 +40,35 @@ class SmoothPlot:
         b = min(self.w, math.ceil(right - 0.5))
         if 0 <= y < self.h and b > a:
             start = y * self.w + a
-            self.pixels[start:start+b-a] = bytes([color]) * (b-a)
+            self.pixels[start:start+b-a] = self._color_rows[color][:b-a]
+            self.min_y = min(self.min_y, y)
+            self.max_y = max(self.max_y, y)
 
     def polygon(self, points, color):
         """Fill a polygon using scanline intersections."""
         points = [(x*self.scale, y*self.scale) for x, y in points]
-        edges = list(zip(points, points[1:] + points[:1]))
+        edges = [(x0, y0, min(y0,y1), max(y0,y1), (x1-x0)/(y1-y0))
+                 for (x0,y0),(x1,y1) in zip(points, points[1:] + points[:1])
+                 if y0 != y1]
         first = max(0, math.ceil(min(y for _, y in points)-0.5))
         last = min(self.h, math.ceil(max(y for _, y in points)-0.5))
         for y in range(first, last):
             cy = y + 0.5
-            crossings = sorted(x0+(cy-y0)*(x1-x0)/(y1-y0)
-                               for (x0,y0),(x1,y1) in edges
-                               if min(y0,y1) <= cy < max(y0,y1))
+            crossings = sorted(x0+(cy-y0)*slope
+                               for x0,y0,lo,hi,slope in edges if lo <= cy < hi)
             for a,b in zip(crossings[::2], crossings[1::2]):
                 self.span(y, a, b, color)
 
     def disk(self, x, y, radius, color):
         """Fill a small circle, including stroke joins and sample dots."""
         x, y, radius = x*self.scale, y*self.scale, radius*self.scale
+        radius_squared = radius*radius
         for row in range(max(0, math.ceil(y-radius-0.5)),
                          min(self.h, math.ceil(y+radius-0.5))):
-            half = math.sqrt(max(0, radius*radius-(row+0.5-y)**2))
+            half = math.sqrt(max(0, radius_squared-(row+0.5-y)**2))
             self.span(row, x-half, x+half, color)
 
-    def segment(self, a, b, radius, color):
+    def segment(self, a, b, radius, color, start_cap=True):
         """Draw one line segment with rounded ends."""
         x0,y0 = a
         x1,y1 = b
@@ -70,7 +78,8 @@ class SmoothPlot:
             nx,ny = -dy*radius/length,dx*radius/length
             self.polygon([(x0+nx,y0+ny),(x1+nx,y1+ny),
                           (x1-nx,y1-ny),(x0-nx,y0-ny)],color)
-        self.disk(x0,y0,radius,color)
+        if start_cap:
+            self.disk(x0,y0,radius,color)
         self.disk(x1,y1,radius,color)
 
     def create_line(self, *coords, fill, width=1, dash=None):
@@ -79,9 +88,11 @@ class SmoothPlot:
         color = self.color(fill)
         radius = width / 2
         if not dash:
-            for a,b in zip(points,points[1:]):
-                self.segment(a,b,radius,color)
+            for i,(a,b) in enumerate(zip(points,points[1:])):
+                self.segment(a,b,radius,color,start_cap=(i == 0))
             return
+        if any(not math.isfinite(value) or value <= 0 for value in dash):
+            raise ValueError("Dash lengths must be positive and finite.")
         index, remaining = 0, dash[0]
         for a,b in zip(points,points[1:]):
             dx,dy = b[0]-a[0],b[1]-a[1]
@@ -126,6 +137,9 @@ class SmoothPlot:
         mixed = {}
         rows = []
         for y in range(self.height):
+            if (y+1)*self.scale <= self.min_y or y*self.scale > self.max_y:
+                rows.append(self.background_row)
+                continue
             start = y*self.scale*self.w
             strips = [self.pixels[start+i*self.w+j:start+(i+1)*self.w:self.scale]
                       for i in range(self.scale) for j in range(self.scale)]
@@ -135,7 +149,7 @@ class SmoothPlot:
                     row.extend(colors[block[0]])
                 else:
                     if block not in mixed:
-                        mixed[block] = bytes(round(sum(colors[i][c] for i in block)/9)
+                        mixed[block] = bytes((sum(colors[i][c] for i in block)+4)//9
                                              for c in range(3))
                     row.extend(mixed[block])
             rows.append(b"\x00"+row)
