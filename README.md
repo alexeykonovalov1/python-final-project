@@ -1,6 +1,7 @@
 # Numerical Integration Lab
 
-CIS-117 Python Programming — Fall 2026  
+CIS-117 Python Programming 
+Fall 2026  
 Alexey Konovalov
 
 A Python desktop application for learning numerical integration through interactive lessons, experiments, and quizzes.
