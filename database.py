@@ -7,19 +7,13 @@ from contextlib import closing
 from config import DATABASE_PATH
 
 
-_initialized_paths = set()
-
-
 def connect():
     """Open a database connection with a three-second busy timeout."""
     return sqlite3.connect(DATABASE_PATH, timeout=3.0)
 
 
 def initialize_database():
-    """Create tables once per existing database path in this process."""
-    path = DATABASE_PATH.resolve()
-    if path in _initialized_paths and path.is_file():
-        return
+    """Create the local tables if they do not exist."""
     with closing(connect()) as connection, connection:
         connection.execute("""CREATE TABLE IF NOT EXISTS experiments (
             id INTEGER PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
@@ -28,7 +22,6 @@ def initialize_database():
             id INTEGER PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             topic TEXT NOT NULL, difficulty TEXT NOT NULL,
             questions TEXT NOT NULL, answers TEXT NOT NULL, score INTEGER NOT NULL)""")
-    _initialized_paths.add(path)
 
 
 def save_experiment(experiment):
@@ -43,9 +36,15 @@ def load_experiments():
     """Return experiments newest first."""
     initialize_database()
     with closing(connect()) as connection:
-        return [{**json.loads(payload), "id": row_id, "created_at": created}
-                for row_id, created, payload in connection.execute(
-                    "SELECT id, created_at, payload FROM experiments ORDER BY id DESC")]
+        records = []
+        rows = connection.execute(
+            "SELECT id, created_at, payload FROM experiments ORDER BY id DESC")
+        for row_id, created, payload in rows:
+            record = json.loads(payload)
+            record["id"] = row_id
+            record["created_at"] = created
+            records.append(record)
+        return records
 
 
 def save_quiz_attempt(topic, difficulty, questions, answers, score):
