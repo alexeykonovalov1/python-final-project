@@ -24,7 +24,21 @@ py -m pip install -r requirements.txt
 py main.py
 ```
 
-If the Python launcher is unavailable, use `python` or the path to your Python executable instead of `py` in both commands. A virtual environment is optional.
+If `py` does not work, try:
+
+```powershell
+python -m pip install -r requirements.txt
+python main.py
+```
+
+If neither command works, use the full path to your installed Python executable. For example, on my Windows setup with Python 3.15:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Python\Python315\python.exe" -m pip install -r requirements.txt
+& "$env:LOCALAPPDATA\Programs\Python\Python315\python.exe" main.py
+```
+
+Run these commands from the folder containing `main.py`. Adjust the Python path if your installation is elsewhere. A virtual environment is optional.
 
 Pillow draws the rounded controls and smooth lesson diagrams using standard image drawing functions. Once the dependencies are installed, the learning tools, numerical experiments, offline quizzes, and history do not require an internet connection or an API key.
 
