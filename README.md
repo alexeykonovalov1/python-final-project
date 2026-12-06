@@ -68,4 +68,4 @@ The tests cover known integrals, Simpson's rule at a sharp corner, invalid sampl
 
 ## Demonstration video
 
-To be added before submission.
+[Watch the project demonstration (MP4)](demo.mp4).
