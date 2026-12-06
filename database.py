@@ -7,9 +7,20 @@ from contextlib import closing
 from config import DATABASE_PATH
 
 
+_initialized_paths = set()
+
+
+def connect():
+    """Open a database connection with a three-second busy timeout."""
+    return sqlite3.connect(DATABASE_PATH, timeout=3.0)
+
+
 def initialize_database():
-    """Create the local tables if necessary."""
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
+    """Create tables once per existing database path in this process."""
+    path = DATABASE_PATH.resolve()
+    if path in _initialized_paths and path.is_file():
+        return
+    with closing(connect()) as connection, connection:
         connection.execute("""CREATE TABLE IF NOT EXISTS experiments (
             id INTEGER PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             payload TEXT NOT NULL)""")
@@ -17,12 +28,13 @@ def initialize_database():
             id INTEGER PRIMARY KEY, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
             topic TEXT NOT NULL, difficulty TEXT NOT NULL,
             questions TEXT NOT NULL, answers TEXT NOT NULL, score INTEGER NOT NULL)""")
+    _initialized_paths.add(path)
 
 
 def save_experiment(experiment):
     """Save an experiment and return its row id."""
     initialize_database()
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
+    with closing(connect()) as connection, connection:
         return connection.execute("INSERT INTO experiments(payload) VALUES (?)",
                                   (json.dumps(experiment, allow_nan=False),)).lastrowid
 
@@ -30,8 +42,8 @@ def save_experiment(experiment):
 def load_experiments():
     """Return experiments newest first."""
     initialize_database()
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
-        return [dict(json.loads(payload), id=row_id, created_at=created)
+    with closing(connect()) as connection:
+        return [{**json.loads(payload), "id": row_id, "created_at": created}
                 for row_id, created, payload in connection.execute(
                     "SELECT id, created_at, payload FROM experiments ORDER BY id DESC")]
 
@@ -39,16 +51,16 @@ def load_experiments():
 def save_quiz_attempt(topic, difficulty, questions, answers, score):
     """Save questions, selected answers and score as one completed attempt."""
     initialize_database()
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection, connection:
+    with closing(connect()) as connection, connection:
         return connection.execute(
             "INSERT INTO quiz_attempts(topic,difficulty,questions,answers,score) VALUES (?,?,?,?,?)",
-            (topic, difficulty, json.dumps(questions), json.dumps(answers), score)).lastrowid
+            (topic, difficulty, json.dumps(questions, allow_nan=False), json.dumps(answers, allow_nan=False), score)).lastrowid
 
 
 def load_quiz_attempts():
     """Return completed quiz attempts newest first, with decoded answers."""
     initialize_database()
-    with closing(sqlite3.connect(DATABASE_PATH)) as connection:
+    with closing(connect()) as connection:
         return [{"id": row[0], "created_at": row[1], "topic": row[2],
                  "difficulty": row[3], "questions": json.loads(row[4]),
                  "answers": json.loads(row[5]), "score": row[6]}
