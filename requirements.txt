@@ -1,2 +1,3 @@
-# Gemini SDK, matching Homework 14. Tkinter and SQLite are built in.
+# Gemini SDK and Pillow for drawing; Tkinter and SQLite are built in.
 google-genai>=2.12.1,<3
+Pillow>=10.0
