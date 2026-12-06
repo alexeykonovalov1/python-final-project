@@ -1,11 +1,7 @@
 # CIS-117 Final Project — Numerical Integration Lab
 # Rounded Tkinter controls used by the desktop interface.
 
-import base64
-import math
-import struct
-import zlib
-from functools import lru_cache
+from PIL import Image, ImageDraw, ImageTk
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont
@@ -26,88 +22,37 @@ CONTROL_HOVER = "#cedfeb"
 BORDER = "#b8cadb"
 
 
-def _png_chunk(kind, data):
-    """Encode a PNG chunk with its length and checksum."""
-    return (struct.pack(">I", len(data)) + kind + data
-            + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
-
-
-def _coverage(x, y, width, height, radius):
-    """Estimate pixel coverage from the signed distance to a rounded edge."""
-    dx = abs(x - width / 2) - (width / 2 - radius)
-    dy = abs(y - height / 2) - (height / 2 - radius)
-    distance = (math.hypot(max(dx, 0), max(dy, 0))
-                + min(max(dx, dy), 0) - radius)
-    return max(0.0, min(1.0, 0.5 - distance))
-
-
-@lru_cache(maxsize=64)
-def _rounded_png(width, height, radius, fill, outline, border):
-    """Create a transparent PNG with antialiased corners and optional outline."""
-    radius = max(0, min(radius, width / 2, height / 2))
-    border = max(0, min(border, width / 2, height / 2)) if outline else 0
-    inner_radius = max(0, radius - border)
-
-    def pixel(x, y):
-        """Blend the fill and border according to their subpixel coverage."""
-        outer = _coverage(x, y, width, height, radius)
-        if outer <= 0:
-            return b"\x00\x00\x00\x00"
-        if border:
-            inner = min(outer, _coverage(x-border, y-border,
-                        width-2*border, height-2*border, inner_radius))
-            colors = tuple(round((f*inner + o*(outer-inner))/outer)
-                           for f, o in zip(fill, outline))
-        else:
-            colors = fill
-        return bytes((*colors, round(255*outer)))
-
-    # The rounded shape is symmetric; build each edge once and repeat
-    # the flat center of each row instead of processing every pixel.
-    edge = min(width // 2, math.ceil(radius + border) + 2)
-    rows = []
-    middle = None
-    for y in range((height + 1) // 2):
-        if y >= math.ceil(radius + border) + 1 and middle is not None:
-            rows.append(middle)
-            continue
-        left = [pixel(x + 0.5, y + 0.5) for x in range(edge)]
-        center = pixel(width / 2, y + 0.5) * (width - 2*edge)
-        row = b"\x00" + b"".join(left) + center + b"".join(reversed(left))
-        if y >= math.ceil(radius + border) + 1:
-            middle = row
-        rows.append(row)
-    rows += rows[:height // 2][::-1]
-    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    return (b"\x89PNG\r\n\x1a\n" + _png_chunk(b"IHDR", header)
-            + _png_chunk(b"IDAT", zlib.compress(b"".join(rows)))
-            + _png_chunk(b"IEND", b""))
-
-
 def clear_rounded(canvas):
-    """Clear the canvas and release images from the previous drawing."""
+    """Remove old shapes and their image references."""
     canvas.delete("all")
     canvas._rounded_images = []
 
 
 def rounded(canvas, x0, y0, x1, y1, radius, **options):
-    """Draw a smooth rounded shape using an alpha-blended PNG."""
+    """Draw a rounded rectangle at three times its size, then shrink it."""
     x0, y0, x1, y1 = map(round, (x0, y0, x1, y1))
-    width, height = x1-x0, y1-y0
+    width = x1 - x0
+    height = y1 - y0
     if width <= 0 or height <= 0:
         return
-    fill = tuple(value // 257 for value in canvas.winfo_rgb(options["fill"]))
-    outline = options.get("outline")
-    outline = (tuple(value // 257 for value in canvas.winfo_rgb(outline))
-               if outline else None)
-    data = _rounded_png(width, height, radius, fill, outline,
-                        options.get("width", 1))
-    image = tk.PhotoImage(master=canvas, data=base64.b64encode(data).decode("ascii"),
-                          format="png")
+
+    scale = 3
+    image = Image.new("RGBA", (width * scale, height * scale))
+    draw = ImageDraw.Draw(image)
+    fill = options["fill"]
+    outline = options.get("outline") or None
+    radius = max(0, min(radius, width / 2, height / 2))
+    draw.rounded_rectangle(
+        (0, 0, width * scale - 1, height * scale - 1),
+        radius=round(radius * scale), fill=fill, outline=outline,
+        width=max(1, round(options.get("width", 1) * scale))
+    )
+    image = image.resize((width, height), Image.Resampling.LANCZOS)
+    photo = ImageTk.PhotoImage(image, master=canvas)
     if not hasattr(canvas, "_rounded_images"):
         canvas._rounded_images = []
-    canvas._rounded_images.append(image)
-    return canvas.create_image(x0, y0, image=image, anchor="nw")
+    canvas._rounded_images.append(photo)
+    return canvas.create_image(x0, y0, image=photo, anchor="nw")
 
 
 class PillButton(tk.Canvas):
