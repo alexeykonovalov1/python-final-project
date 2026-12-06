@@ -37,6 +37,13 @@ class TestDatabase(unittest.TestCase):
         self.assertEqual([r["n"] for r in records], [8, 4])
         self.assertEqual(records[0]["exact"], 1/3)
 
+    def test_payload_metadata_is_overridden(self):
+        """Database metadata takes precedence over user payload keys."""
+        row_id = database.save_experiment({"id":-1,"created_at":"invalid"})
+        record = database.load_experiments()[0]
+        self.assertEqual(record["id"],row_id)
+        self.assertNotEqual(record["created_at"],"invalid")
+
     def test_quiz_round_trip(self):
         """Preserve questions, selected answers, and score."""
         questions = [{"question": "Example?", "options": ["A", "B"],
