@@ -199,6 +199,8 @@ def offline_quiz(scope, count=5):
     """Select five distinct reviewed questions from the requested lessons."""
     topics = selected_topics(scope)
     pool = [question for question in QUESTION_BANK if question["topic"] in topics]
+    if type(count) is not int or not 1 <= count <= len(pool):
+        raise ValueError(f"Choose between 1 and {len(pool)} questions.")
     return random.sample(pool, count)
 
 
