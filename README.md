@@ -26,7 +26,7 @@ py main.py
 
 If the Python launcher is unavailable, use `python` or the path to your Python executable instead of `py` in both commands. A virtual environment is optional.
 
-The learning tools, numerical experiments, offline quizzes, and history do not require an internet connection or an API key.
+Pillow draws the rounded controls and smooth lesson diagrams using standard image drawing functions. Once the dependencies are installed, the learning tools, numerical experiments, offline quizzes, and history do not require an internet connection or an API key.
 
 ### Gemini
 
@@ -38,7 +38,7 @@ Alternatively, configure `GEMINI_API_KEY` in a local `.env` file or environment 
 
 The seven example functions are defined on [0, 1] and have known analytical integrals. The calculator accepts 1–10,000 subdivisions or samples. Composite Simpson's rule requires an even number of subintervals.
 
-Monte Carlo uses seed 117 for reproducible comparisons. Convergence graphs report root-mean-square error over 20 seeded Monte Carlo runs and absolute error for the deterministic methods. Timings are individual measurements, not rigorous benchmarks. Equal sample counts do not necessarily imply equal computational cost.
+Monte Carlo uses seed 117 for reproducible comparisons. Convergence graphs report root-mean-square error over 20 seeded Monte Carlo runs and absolute error for the deterministic methods. The methods use straightforward loops and math.fsum for accurate summation. Timings are individual measurements, not rigorous benchmarks. Equal sample counts do not necessarily imply equal computational cost.
 
 All numerical results are calculated by Python, not Gemini.
 
