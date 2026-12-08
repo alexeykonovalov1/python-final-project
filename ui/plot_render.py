@@ -1,5 +1,6 @@
 # CIS-117 Final Project - Numerical Integration Lab
 # Draw lesson graphs with Pillow and display them on a Tkinter canvas.
+# I used ChatGPT to help implement anti-aliasing for smoother graphs.
 
 import math
 from PIL import Image, ImageDraw, ImageTk
