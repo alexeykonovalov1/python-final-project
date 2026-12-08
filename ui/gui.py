@@ -3,12 +3,12 @@
 
 import tkinter as tk
 from tkinter import ttk
-from lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
-from lesson_diagrams import draw_lesson, diagram_controls, diagram_legend
-from quiz_view import QuizView
-from experiment_view import ExperimentView
-from history_view import HistoryView
-from ui_widgets import (PillButton, SegmentedNav, RoundedCard, RoundedProgress,
+from learning.lessons import LESSONS, PART_ONE, PART_TWO, get_lesson
+from ui.lesson_diagrams import draw_lesson, diagram_controls, diagram_legend
+from ui.quiz_view import QuizView
+from ui.experiment_view import ExperimentView
+from ui.history_view import HistoryView
+from ui.ui_widgets import (PillButton, SegmentedNav, RoundedCard, RoundedProgress,
                         RoundedSlider, RoundedScrollbar, BACKGROUND, SURFACE,
                         HEADER, TEXT, MUTED, ACCENT, DARK,
                         TRACK, CONTROL_HOVER, BORDER)

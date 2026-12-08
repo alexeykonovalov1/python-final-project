@@ -3,7 +3,7 @@
 
 import tkinter as tk
 from tkinter import ttk, font as tkfont
-from ui_widgets import (PillButton, RoundedScrollbar, rounded, clear_rounded,
+from ui.ui_widgets import (PillButton, RoundedScrollbar, rounded, clear_rounded,
                         SURFACE, TEXT, MUTED, ACCENT, CONTROL, TRACK, BORDER)
 
 

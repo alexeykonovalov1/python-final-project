@@ -5,8 +5,8 @@ import json
 import os
 from config import ENV_PATH
 
-from lessons import LESSONS
-from quiz import selected_topics, validate_questions
+from learning.lessons import LESSONS
+from learning.quiz import selected_topics, validate_questions
 
 
 def local_settings():

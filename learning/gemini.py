@@ -3,7 +3,7 @@
 
 import json
 import re
-from gemini_quiz import request_json_text, generate_quiz as request_quiz
+from learning.gemini_quiz import request_json_text, generate_quiz as request_quiz
 
 
 def generate_quiz(topic, difficulty=None, count=5):

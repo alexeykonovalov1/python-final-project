@@ -5,13 +5,13 @@ import tkinter as tk
 from tkinter import ttk
 import queue
 import threading
-from experiments import EXAMPLES, METHODS, compare_methods, convergence_study, prediction_summary
-from visualization import plot_approximations, plot_convergence, COLORS
+from numerical.experiments import EXAMPLES, METHODS, compare_methods, convergence_study, prediction_summary
+from ui.visualization import plot_approximations, plot_convergence, COLORS
 from database import save_experiment
-from gemini import explain_results
-from gemini_quiz import session_key, forget_session_key
-from table_widgets import RoundedChoice, RoundedEntry, RoundedTable
-from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT, MUTED
+from learning.gemini import explain_results
+from learning.gemini_quiz import session_key, forget_session_key
+from ui.table_widgets import RoundedChoice, RoundedEntry, RoundedTable
+from ui.ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT, MUTED
 
 
 class ExperimentView:

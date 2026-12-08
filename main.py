@@ -1,7 +1,7 @@
 # CIS-117 Final Project - Numerical Integration Lab
 # Entry point for the desktop application.
 
-from gui import Window
+from ui.gui import Window
 
 
 def main():

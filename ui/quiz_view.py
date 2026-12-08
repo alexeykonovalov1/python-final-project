@@ -6,10 +6,10 @@ import threading
 import tkinter as tk
 from tkinter import ttk
 
-from quiz import offline_quiz, grade_quiz
+from learning.quiz import offline_quiz, grade_quiz
 from database import save_quiz_attempt
-from gemini_quiz import generate_quiz, session_key, forget_session_key
-from ui_widgets import (PillButton, RoundedCard, RoundedProgress,
+from learning.gemini_quiz import generate_quiz, session_key, forget_session_key
+from ui.ui_widgets import (PillButton, RoundedCard, RoundedProgress,
                         BACKGROUND, SURFACE,
                         DARK)
 

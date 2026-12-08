@@ -60,14 +60,11 @@ All numerical results are calculated by Python, not Gemini.
 
 | Files | Purpose |
 |---|---|
-| `main.py`, `gui.py` | Application entry point and main window |
-| `lessons.py`, `lesson_diagrams.py` | Lesson content and interactive examples |
-| `integration.py`, `experiments.py` | Numerical algorithms, comparisons, and convergence |
-| `experiment_view.py`, `visualization.py` | Experiment interface and plots |
-| `quiz.py`, `quiz_view.py` | Question bank, validation, scoring, and quiz interface |
-| `gemini.py`, `gemini_quiz.py` | Shared Gemini API requests, quiz generation, and explanations |
-| `database.py`, `config.py`, `history_view.py` | Local storage and saved-result review |
-| `ui_widgets.py`, `table_widgets.py`, `plot_render.py` | Reusable interface controls and diagram rendering |
+| `main.py` | Application entry point |
+| `ui/` | Main window, tabs, widgets, and graphs |
+| `numerical/` | Integration methods and experiments |
+| `learning/` | Lessons, quizzes, and Gemini integration |
+| `database.py`, `config.py` | Local storage and configuration |
 | `tests/` | Automated numerical, quiz, and database tests |
 
 ## Tests

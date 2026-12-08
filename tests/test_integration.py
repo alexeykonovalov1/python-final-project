@@ -2,8 +2,8 @@
 # Test each numerical method with known results.
 
 import unittest
-from integration import *
-from experiments import compare_methods, convergence_study, prediction_summary
+from numerical.integration import *
+from numerical.experiments import compare_methods, convergence_study, prediction_summary
 
 
 class TestIntegration(unittest.TestCase):

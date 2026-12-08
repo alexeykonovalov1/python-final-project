@@ -2,7 +2,7 @@
 # Offline quiz scoring tests.
 
 import unittest
-from quiz import (DEMO_QUESTIONS, grade_quiz, offline_quiz, selected_topics,
+from learning.quiz import (DEMO_QUESTIONS, grade_quiz, offline_quiz, selected_topics,
                   validate_questions, QUESTION_BANK)
 
 

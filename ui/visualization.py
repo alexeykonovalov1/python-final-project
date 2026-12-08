@@ -2,8 +2,8 @@
 # Tkinter canvas visualizations for experiment results.
 
 import math
-from ui_widgets import rounded, clear_rounded
-from plot_render import SmoothPlot
+from ui.ui_widgets import rounded, clear_rounded
+from ui.plot_render import SmoothPlot
 
 COLORS = {"Left":"#2563eb","Right":"#d97706","Midpoint":"#16836c",
           "Trapezoidal":"#8b5cf6","Simpson":"#dc4664","Monte Carlo":"#475569"}

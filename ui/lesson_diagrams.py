@@ -3,7 +3,7 @@
 
 import math
 import random
-from plot_render import SmoothPlot
+from ui.plot_render import SmoothPlot
 
 
 _rng = random.Random(117)

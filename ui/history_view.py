@@ -4,9 +4,9 @@
 import tkinter as tk
 from tkinter import ttk
 from database import load_experiments, load_quiz_attempts
-from experiments import prediction_summary
-from ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT
-from table_widgets import RoundedTable
+from numerical.experiments import prediction_summary
+from ui.ui_widgets import PillButton, RoundedCard, RoundedScrollbar, BACKGROUND, SURFACE, TEXT, ACCENT
+from ui.table_widgets import RoundedTable
 
 
 class HistoryView:

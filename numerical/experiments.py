@@ -3,7 +3,7 @@
 
 import math
 from time import perf_counter
-from integration import (left_riemann, right_riemann, midpoint_riemann,
+from numerical.integration import (left_riemann, right_riemann, midpoint_riemann,
                          trapezoidal, simpson, monte_carlo)
 
 # Curated examples on [0,1] with analytically known integrals.

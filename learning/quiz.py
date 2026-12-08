@@ -2,7 +2,7 @@
 # Quiz data and grading; numerical integration methods remain separate.
 
 import random
-from lessons import LESSONS, PART_ONE, PART_TWO
+from learning.lessons import LESSONS, PART_ONE, PART_TWO
 
 
 DEMO_QUESTIONS = [
