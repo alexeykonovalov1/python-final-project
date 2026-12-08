@@ -1,5 +1,6 @@
 # CIS-117 Final Project - Numerical Integration Lab
 # Tkinter learning, experiment, quiz and history screens.
+# I used ChatGPT to help develop and improve the user interface.
 
 import tkinter as tk
 from tkinter import ttk
