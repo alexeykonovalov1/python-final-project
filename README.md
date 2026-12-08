@@ -64,7 +64,7 @@ All numerical results are calculated by Python, not Gemini.
 | `ui/` | Main window, tabs, widgets, and graphs |
 | `numerical/` | Integration methods and experiments |
 | `learning/` | Lessons, quizzes, and Gemini integration |
-| `database.py`, `config.py` | Local storage and configuration |
+| `database.py` | Local SQLite storage |
 | `tests/` | Automated numerical, quiz, and database tests |
 
 ## Tests

@@ -3,7 +3,7 @@
 
 import json
 import os
-from config import ENV_PATH
+from pathlib import Path
 
 from learning.lessons import LESSONS
 from learning.quiz import selected_topics, validate_questions
@@ -12,7 +12,7 @@ from learning.quiz import selected_topics, validate_questions
 def local_settings():
     """Read local .env settings without exposing or committing the key."""
     settings = {}
-    path = ENV_PATH
+    path = Path(__file__).resolve().parent.parent / ".env"
     if path.is_file():
         for line in path.read_text(encoding="utf-8-sig").splitlines():
             if line.lstrip().startswith("#"):

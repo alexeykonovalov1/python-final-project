@@ -4,7 +4,9 @@
 import json
 import sqlite3
 from contextlib import closing
-from config import DATABASE_PATH
+from pathlib import Path
+
+DATABASE_PATH = Path(__file__).resolve().parent / "experiments.sqlite3"
 
 
 def connect():
