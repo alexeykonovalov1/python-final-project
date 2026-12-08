@@ -1,3 +1,4 @@
+# I used ChatGPT to help implement the graphs.
 # CIS-117 Final Project - Numerical Integration Lab
 # Tkinter canvas visualizations for experiment results.
 
