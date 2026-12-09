@@ -1,5 +1,7 @@
 # CIS-117 Final Project - Numerical Integration Lab
 # Shared-style quiz interface, offline practice and Gemini generation.
+# I used ChatGPT to help implement threading and queues, which go beyond the course material.
+# I wanted to keep the interface responsive while waiting for Gemini responses.
 
 import queue
 import threading
