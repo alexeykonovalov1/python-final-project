@@ -1,5 +1,6 @@
 # CIS-117 Final Project - Numerical Integration Lab
 # Shared rounded tables and input controls.
+# I used ChatGPT to help implement custom list and table displays, dropdowns, and input controls beyond the course material.
 
 import tkinter as tk
 from tkinter import ttk, font as tkfont
