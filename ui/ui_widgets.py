@@ -1,5 +1,6 @@
 # CIS-117 Final Project - Numerical Integration Lab
 # Rounded Tkinter controls used by the desktop interface.
+# I used ChatGPT to help implement custom sliders, scrollbars, and rounded controls because these GUI techniques go beyond the course material.
 
 from PIL import Image, ImageDraw, ImageTk
 import tkinter as tk
