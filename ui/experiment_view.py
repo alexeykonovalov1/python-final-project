@@ -1,5 +1,7 @@
 # CIS-117 Final Project - Numerical Integration Lab
 # Numerical calculator, predictions, convergence graphs and saved results.
+# I used ChatGPT to help implement threading and queues, which go beyond the course material.
+# I wanted to keep the interface responsive while waiting for Gemini responses.
 
 import tkinter as tk
 from tkinter import ttk
