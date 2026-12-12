@@ -8,14 +8,14 @@ I built this app for my CIS-117 final project to help students learn and practic
 
 ## Features
 
-- **Learn:** 13 lessons with interactive graphs.
+- **Learn** has 13 lessons with interactive graphs, including a worked example of Simpson's weights.
 - **Experiment:** Compare six integration methods, make predictions, and see how the error changes with more subdivisions.
-- **Quiz:** Practice with built-in questions or generate new ones with Gemini.
+- **Quiz** draws five questions from different lessons in the selected topic group. Offline practice uses a bank of 26 questions, and Gemini can generate new ones.
 - **History:** View past experiments and quiz results saved in SQLite.
 
 ## Run the application
 
-Install Python with Tkinter support. Clone the repository (GitHub access is required while the repository is private), open its folder, and run the following commands on Windows:
+Install Python with Tkinter support. In PowerShell, clone the repository, open the project folder, and run the app.
 
 ```powershell
 git clone https://github.com/alexeykonovalov1/python-final-project.git
@@ -46,7 +46,7 @@ Pillow draws the rounded controls and smooth lesson diagrams using standard imag
 
 Install the dependency in `requirements.txt` and obtain an API key from [Google AI Studio](https://aistudio.google.com/apikey). Click **Generate with Gemini** in Quiz or **Explain with Gemini** in Experiment and enter the key in the masked dialog. Both tabs share the key during the session.
 
-Alternatively, configure `GEMINI_API_KEY` in a local `.env` file or environment variable. The optional `GEMINI_MODEL` setting overrides the default model, `gemini-3.5-flash-lite`. Do not commit credentials. Gemini responses are checked for valid structure, but generated mathematical explanations and answer keys may contain mistakes.
+Alternatively, configure `GEMINI_API_KEY` in a local `.env` file or environment variable. The optional `GEMINI_MODEL` setting overrides the default model, `gemini-3.5-flash-lite`. Do not commit credentials. The app checks the format of Gemini responses. When a generated question and all its choices exactly match a built-in question, the app also checks the answer against the built-in key. New questions and explanations may still contain math errors.
 
 ## Numerical experiments
 
@@ -75,7 +75,7 @@ Run the complete test suite from the project folder:
 py -m unittest discover -s tests -v
 ```
 
-The tests cover known integrals, Simpson's rule at a sharp corner, invalid sample counts, reproducible sampling, evaluation counts, prediction outcomes, quiz scoring and validation, and SQLite persistence.
+The tests cover known integrals, Simpson's rule at a sharp corner, missed peaks on coarse sampling grids, invalid sample counts, reproducible sampling, evaluation counts, prediction outcomes, quiz scoring, built-in question coverage, answer validation, and SQLite persistence.
 
 ## Demonstration video
 
