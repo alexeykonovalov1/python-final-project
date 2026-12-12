@@ -3,7 +3,8 @@
 
 import unittest
 from numerical.integration import *
-from numerical.experiments import compare_methods, convergence_study, prediction_summary
+from numerical.experiments import EXAMPLES, compare_methods, convergence_study, prediction_summary
+from learning.lessons import get_lesson
 
 
 class TestIntegration(unittest.TestCase):
@@ -23,6 +24,26 @@ class TestIntegration(unittest.TestCase):
         self.assertAlmostEqual(simpson(lambda x:abs(x-.5),0,1,2), 1/6)
         self.assertAlmostEqual(simpson(lambda x:abs(x-.5),0,1,4), .25)
         self.assertAlmostEqual(trapezoidal(lambda x:abs(x-.5),0,1,2), .25)
+
+    def test_missed_oscillations(self):
+        """Check Lesson 11 against the function used in Experiment."""
+        f, exact = EXAMPLES["sin²(4πx)"]
+        self.assertAlmostEqual(exact, 1/2)
+        for method in (left_riemann, right_riemann, trapezoidal):
+            self.assertAlmostEqual(method(f, 0, 1, 4), 0)
+            self.assertAlmostEqual(method(f, 0, 1, 8), 1/2)
+        self.assertAlmostEqual(midpoint_riemann(f, 0, 1, 4), 1)
+        self.assertAlmostEqual(midpoint_riemann(f, 0, 1, 8), 1/2)
+        self.assertAlmostEqual(simpson(f, 0, 1, 4), 0)
+        self.assertAlmostEqual(simpson(f, 0, 1, 8), 2/3)
+        self.assertAlmostEqual(simpson(f, 0, 1, 16), 1/2)
+
+        # The original mistake was in the lesson text used by Learn and Gemini.
+        lesson = get_lesson("11. Fixed grids: missed oscillations")
+        sections = dict(lesson["sections"])
+        self.assertIn("all 0", sections["n = 4"])
+        self.assertIn("all 1/2", sections["n = 8"])
+        self.assertIn("2/3", sections["n = 8"])
 
     def test_invalid_counts(self):
         """Reject odd Simpson counts and nonpositive counts."""

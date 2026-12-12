@@ -26,7 +26,7 @@ def grade_quiz(questions, answers):
     return score, len(questions)
 
 
-# One reviewed conceptual question for every lesson; used without an API key.
+# Two practice questions per lesson, available without an API key.
 QUESTION_BANK = [
     {
         "topic": "01. Foundations",
@@ -138,7 +138,7 @@ QUESTION_BANK = [
     },
     {
         "topic": "10. Simpson's rule: sharp corners",
-        "question": "For f(x) = |x − 0.5| on [0, 1] with n = 2, which method is exact?",
+        "question": "Compare the trapezoidal and Simpson's rules for f(x) = |x − 0.5| on [0, 1] with n = 2. Which of these two rules is exact?",
         "options": [
             "Simpson's rule only",
             "Trapezoidal rule only",
@@ -146,7 +146,7 @@ QUESTION_BANK = [
             "Both methods"
         ],
         "correct_index": 1,
-        "explanation": "The corner aligns with the trapezoidal grid. A single Simpson quadratic cannot match both linear pieces."
+        "explanation": "The trapezoids follow both straight sides of the V and give 1/4. Simpson's rule fits one quadratic and gives 1/6."
     },
     {
         "topic": "11. Fixed grids: missed oscillations",
@@ -183,6 +183,107 @@ QUESTION_BANK = [
         ],
         "correct_index": 2,
         "explanation": "Different methods use different numbers of evaluations for the same number of subintervals."
+    },
+    {
+        "topic": "01. Foundations",
+        "question": "An estimate is 0.47 and the exact integral is 0.50. What is the absolute error?",
+        "options": ["0.03", "−0.03", "0.47", "0.97"],
+        "correct_index": 0,
+        "explanation": "The absolute error is |0.47 − 0.50| = 0.03."
+    },
+    {
+        "topic": "02. Left Riemann sum",
+        "question": "Which x values does the left sum use on [0, 1] with n = 2?",
+        "options": ["0.5 and 1", "0.25 and 0.75", "0 and 1", "0 and 0.5"],
+        "correct_index": 3,
+        "explanation": "The intervals are [0, 0.5] and [0.5, 1]. Their left endpoints are 0 and 0.5."
+    },
+    {
+        "topic": "03. Right Riemann sum",
+        "question": "What is the right sum for x² on [0, 1] with n = 2?",
+        "options": ["1/8", "5/8", "1/3", "5/4"],
+        "correct_index": 1,
+        "explanation": "The heights are (1/2)² and 1². Multiplying their sum by the width gives (1/2) × (1/4 + 1) = 5/8."
+    },
+    {
+        "topic": "04. Midpoint Riemann sum",
+        "question": "Which two x values does the midpoint rule use on [0, 4] with n = 2?",
+        "options": ["0 and 2", "2 and 4", "1 and 3", "0 and 4"],
+        "correct_index": 2,
+        "explanation": "The intervals [0, 2] and [2, 4] have centers 1 and 3."
+    },
+    {
+        "topic": "05. Trapezoidal rule",
+        "question": "Why does the trapezoidal rule overestimate the integral of x² on [0, 1]?",
+        "options": [
+            "The chords lie above the curve between samples",
+            "The function is positive",
+            "The method uses only right endpoints",
+            "The chords lie below the curve between samples"
+        ],
+        "correct_index": 0,
+        "explanation": "The graph of x² is concave up. Connecting each pair of endpoints adds a little extra area above the curve."
+    },
+    {
+        "topic": "06. Simpson's rule",
+        "question": "Which weights does Simpson's rule use for n = 4 before multiplying by h/3?",
+        "options": ["1, 2, 2, 2, 1", "1, 2, 4, 2, 1", "1, 4, 1, 4, 1", "1, 4, 2, 4, 1"],
+        "correct_index": 3,
+        "explanation": "Each panel uses 1, 4, 1. The shared endpoint gets 1 from each panel, so its weight is 2."
+    },
+    {
+        "topic": "07. Monte Carlo integration",
+        "question": "On [2, 5], the average of the sampled function values is 4. What is the Monte Carlo estimate?",
+        "options": ["4", "12", "20", "4/3"],
+        "correct_index": 1,
+        "explanation": "Multiply the sample average by the interval width to get 4 × (5 − 2) = 12."
+    },
+    {
+        "topic": "08. Endpoint sums: changing direction",
+        "question": "For 4x(1 − x) on [0, 1] with n = 2, how do the left and right sums compare with the exact integral of 2/3?",
+        "options": ["Both are too large", "Both are exact", "Both are too small", "They bracket the integral"],
+        "correct_index": 2,
+        "explanation": "The heights are 0, 1 and 0. Both sums give 1/2, which is below 2/3."
+    },
+    {
+        "topic": "09. Midpoint and trapezoidal: changing curvature",
+        "question": "The midpoint rule overestimates one part of an integral by 0.1 and underestimates the rest by 0.1. What is the total absolute error?",
+        "options": ["0.2", "0.1", "−0.1", "0"],
+        "correct_index": 3,
+        "explanation": "The errors cancel before we take the absolute value. The total absolute error is |0.1 − 0.1| = 0."
+    },
+    {
+        "topic": "10. Simpson's rule: sharp corners",
+        "question": "Why is Simpson's rule exact for |x − 0.5| on [0, 1] with n = 4?",
+        "options": [
+            "The corner falls between the two panels",
+            "Simpson's rule is exact for every even n on this function",
+            "The corner falls at the center of one panel",
+            "The function is a single quadratic"
+        ],
+        "correct_index": 0,
+        "explanation": "One panel ends at 0.5 and the other begins there. Each panel covers a straight line, which Simpson's rule integrates exactly."
+    },
+    {
+        "topic": "11. Fixed grids: missed oscillations",
+        "question": "For sin²(4πx) on [0, 1], what does the trapezoidal rule give as n changes from 4 to 8?",
+        "options": ["0 both times", "0 then 1/2", "1/2 then 0", "0 then 1"],
+        "correct_index": 1,
+        "explanation": "At n = 4 the grid misses every peak. At n = 8 the new points hit all four peaks, giving a total area of 1/2."
+    },
+    {
+        "topic": "12. Monte Carlo: randomness and reliability",
+        "question": "With independent samples and finite, positive variance, what happens to Monte Carlo RMS error when n increases from 100 to 400?",
+        "options": ["It doubles", "It stays the same", "It falls to one quarter", "It falls to one half"],
+        "correct_index": 3,
+        "explanation": "RMS error scales as 1/√n. Multiplying n by 4 divides the error by √4 = 2."
+    },
+    {
+        "topic": "13. Choosing and comparing methods",
+        "question": "With n = 10 and shared endpoints reused, how many function evaluations do midpoint and trapezoidal use, respectively?",
+        "options": ["10 and 11", "11 and 10", "10 and 20", "11 and 11"],
+        "correct_index": 0,
+        "explanation": "Ten subintervals have ten midpoints and eleven distinct endpoints."
     }
 ]
 
@@ -196,16 +297,19 @@ def selected_topics(scope):
 
 
 def offline_quiz(scope, count=5):
-    """Select five distinct reviewed questions from the requested lessons."""
+    """Pick one question per randomly selected lesson."""
     topics = selected_topics(scope)
-    pool = [question for question in QUESTION_BANK if question["topic"] in topics]
-    if type(count) is not int or not 1 <= count <= len(pool):
-        raise ValueError(f"Choose between 1 and {len(pool)} questions.")
-    return random.sample(pool, count)
+    if type(count) is not int or not 1 <= count <= len(topics):
+        raise ValueError(f"Choose between 1 and {len(topics)} questions.")
+    questions = []
+    for topic in random.sample(topics, count):
+        choices = [q for q in QUESTION_BANK if q["topic"] == topic]
+        questions.append(random.choice(choices))
+    return questions
 
 
 def validate_questions(questions, topics, count=5):
-    """Validate structure, allowed topics, unique stems and answer indices."""
+    """Check quiz structure and compare repeated questions with known answers."""
     if not isinstance(questions, list) or len(questions) != count:
         raise ValueError("Expected exactly five questions.")
     seen = set()
@@ -227,10 +331,12 @@ def validate_questions(questions, topics, count=5):
         index = q.get("correct_index")
         if type(index) is not int or not 0 <= index < 4:
             raise ValueError("Invalid answer index.")
+        # Only exact matches can be checked against the offline answer key.
+        for known in QUESTION_BANK:
+            if q["question"] == known["question"] and set(options) == set(known["options"]):
+                if options[index] != known["options"][known["correct_index"]]:
+                    raise ValueError("Answer conflicts with the practice quiz. Try again.")
         if (not isinstance(q.get("explanation"), str) or not q["explanation"].strip()
                 or len(q["explanation"]) > 320):
             raise ValueError("Missing or excessively long explanation.")
     return questions
-
-
-# TODO: Review AI-generated mathematical answer keys before final submission.

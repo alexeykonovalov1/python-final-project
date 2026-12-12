@@ -313,7 +313,7 @@ class Window:
             "simpson_smooth": "The quadratic panels match x² for every allowed even n.",
             "turning": "The curve rises and falls. Equal left and right sums need not be exact.",
             "curvature": "The midpoint errors can cancel when curvature changes sign.",
-            "oscillation": "Try n = 4 or 8, then n = 5: a grid can miss peaks entirely.",
+            "oscillation": "At n = 4 the grid misses every peak. Increase n to 8 to see all four peaks.",
             "monte": "Reveal more sample points. Typical statistical error decreases, but any one estimate can get worse.",
         }
         if topic == "simpson":

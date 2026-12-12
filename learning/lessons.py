@@ -60,8 +60,10 @@ LESSONS = {
         "plot": "simpson_smooth",
         "sections": [
             ("How it works", "Fit a quadratic through three equally spaced sample points. Composite Simpson's rule uses pairs of subintervals, so n must be even."),
+            ("Where the weights come from", "Integrating one quadratic gives weights 1, 4, 1. For n = 4, two panels share the middle endpoint. Its two weights add to 2, giving 1, 4, 2, 4, 1."),
+            ("Using the weights", "Start and end with 1. Inside, alternate 4 and 2, starting and ending with 4. Multiply each height by its weight, add the results, then multiply by h/3, where h = (b - a)/n."),
             ("Why it is often accurate", "Quadratic panels capture curvature. Simpson's rule integrates polynomials of degree up to three exactly in exact arithmetic."),
-            ("Example", "For x² on [0, 1], the fitted quadratic matches the actual curve. Even with n = 2, the integral is exactly 1/3."),
+            ("Example", "For x² on [0, 1] with n = 2, h = 1/2. The heights are 0, 1/4 and 1. Simpson's rule gives (1/6) × (0 + 4 × 1/4 + 1) = 1/3."),
             ("Explore", "Change n. The fitted panels continue to match x² exactly because the function is already quadratic."),
         ],
     },
@@ -113,8 +115,9 @@ LESSONS = {
         "sections": [
             ("The limitation", "A fixed sampling grid can completely miss narrow peaks or rapid oscillations, even for a smooth function."),
             ("Counterexample", "Consider f(x) = sin²(4πx) on [0, 1]. The exact integral is 1/2."),
-            ("Observe the graph", "At n = 4 or 8, all equally spaced endpoint samples are zero. Left, right and trapezoidal rules therefore return zero; Simpson's also returns zero for those even counts. At n = 4, midpoint samples instead land at the peaks and return 1, an overestimate."),
-            ("Try n = 5 or 9", "The endpoint samples no longer all land at zeros. The trapezoidal diagram shows how changing the grid can reveal the oscillations."),
+            ("n = 4", "Every grid point lands at a zero. The left, right, trapezoidal and Simpson estimates are all 0. The midpoints land at the peaks, so the midpoint estimate is 1."),
+            ("n = 8", "Grid heights alternate between 0 and 1. The left, right, midpoint and trapezoidal estimates are all 1/2. Simpson's rule gives 2/3 because each peak gets a weight of 4."),
+            ("Try it", "Move the slider from 4 to 8. Watch the new points land on the peaks. Then try n = 16 in Experiment to see when Simpson's rule also gives 1/2."),
             ("Takeaway", "A smooth curve is not enough to guarantee accuracy on a coarse grid. Refine or change the sampling grid; split at known trouble spots. Random samples can also miss narrow features."),
         ],
     },

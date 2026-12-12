@@ -22,14 +22,18 @@ class TestQuiz(unittest.TestCase):
         with self.assertRaises(ValueError):
             grade_quiz(DEMO_QUESTIONS, [])
 
-    def test_each_lesson_has_question(self):
-        """Ensure the offline bank covers every lesson."""
-        self.assertEqual({q["topic"] for q in QUESTION_BANK}, set(selected_topics("All lessons")))
+    def test_offline_bank(self):
+        """Check every question, including the ones a random quiz skips."""
+        topics = selected_topics("All lessons")
+        validate_questions(QUESTION_BANK, topics, len(QUESTION_BANK))
+        for topic in topics:
+            self.assertGreaterEqual(sum(q["topic"] == topic for q in QUESTION_BANK), 2)
 
     def test_offline_scopes(self):
         """Each scope yields five valid questions and can be scored."""
         for scope in ("All lessons", "Techniques", "Limitations"):
             questions = offline_quiz(scope)
+            self.assertEqual(len({q["topic"] for q in questions}), 5)
             self.assertEqual(validate_questions(questions, selected_topics(scope)), questions)
             self.assertEqual(grade_quiz(questions, [q["correct_index"] for q in questions]), (5, 5))
 
@@ -39,6 +43,17 @@ class TestQuiz(unittest.TestCase):
         questions[0]["correct_index"] = 4
         with self.assertRaises(ValueError):
             validate_questions(questions, selected_topics("All lessons"))
+
+    def test_known_answer_with_reordered_options(self):
+        """Compare the answer text even when Gemini changes the option order."""
+        question = dict(QUESTION_BANK[0])
+        question["options"] = list(reversed(question["options"]))
+        question["correct_index"] = 3 - question["correct_index"]
+        topics = selected_topics("All lessons")
+        validate_questions([question], topics, count=1)
+        question["correct_index"] = (question["correct_index"] + 1) % 4
+        with self.assertRaises(ValueError):
+            validate_questions([question], topics, count=1)
 
     def test_duplicate_generated_question(self):
         """Reject repeated questions."""
